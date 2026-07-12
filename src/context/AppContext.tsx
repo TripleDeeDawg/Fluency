@@ -4,22 +4,32 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
 import { getPack, loadContentPacks } from '../data'
-import { loadState, saveState, todayKey } from '../lib/storage'
+import { loadState, saveState, todayKey, upsertRecentLesson } from '../lib/storage'
+import {
+  ensureProfile,
+  mergeLocalAndCloud,
+  pullUserData,
+  pushUserData,
+} from '../lib/sync'
 import type {
   AppState,
   LanguageCode,
   LanguagePack,
   PracticeSettings,
+  RecentLesson,
   SentenceProgress,
 } from '../types'
+import { useAuth } from './AuthContext'
 
 interface AppContextValue {
   state: AppState
   contentReady: boolean
+  syncing: boolean
   setTargetLanguage: (code: LanguageCode) => void
   completeOnboarding: (code: LanguageCode) => void
   resetOnboarding: () => void
@@ -29,15 +39,21 @@ interface AppContextValue {
   isInCollection: (sentenceId: string) => boolean
   getProgress: (sentenceId: string) => SentenceProgress
   recordPractice: (minutes: number) => void
+  recordRecentLesson: (lesson: Omit<RecentLesson, 'visitedAt'> & { visitedAt?: number }) => void
   pack: LanguagePack | null
 }
 
 const AppContext = createContext<AppContextValue | null>(null)
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const { user, loading: authLoading } = useAuth()
   const [state, setState] = useState<AppState>(() => loadState())
   const [contentReady, setContentReady] = useState(false)
   const [contentTick, setContentTick] = useState(0)
+  const [syncing, setSyncing] = useState(false)
+  const [cloudReady, setCloudReady] = useState(false)
+  const hydratingRef = useRef(false)
+  const skipNextPushRef = useRef(false)
 
   useEffect(() => {
     let cancelled = false
@@ -61,6 +77,60 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     saveState(state)
   }, [state])
+
+  useEffect(() => {
+    if (authLoading) return
+
+    if (!user) {
+      setCloudReady(true)
+      setSyncing(false)
+      return
+    }
+
+    let cancelled = false
+    setCloudReady(false)
+    setSyncing(true)
+    hydratingRef.current = true
+
+    void (async () => {
+      try {
+        await ensureProfile(user)
+        const cloud = await pullUserData(user.id)
+        if (cancelled) return
+        skipNextPushRef.current = true
+        setState((prev) => mergeLocalAndCloud(prev, cloud))
+      } catch (err) {
+        console.error('Failed to load cloud progress', err)
+      } finally {
+        if (!cancelled) {
+          hydratingRef.current = false
+          setCloudReady(true)
+          setSyncing(false)
+        }
+      }
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [user, authLoading])
+
+  useEffect(() => {
+    if (!user || !cloudReady || hydratingRef.current) return
+    if (skipNextPushRef.current) {
+      skipNextPushRef.current = false
+      // Still push merged state once after hydrate so cloud gets local progress.
+    }
+
+    const handle = window.setTimeout(() => {
+      setSyncing(true)
+      void pushUserData(user.id, state)
+        .catch((err) => console.error('Failed to sync progress', err))
+        .finally(() => setSyncing(false))
+    }, 700)
+
+    return () => window.clearTimeout(handle)
+  }, [state, user, cloudReady])
 
   const setTargetLanguage = useCallback((code: LanguageCode) => {
     setState((s) => ({ ...s, targetLanguage: code }))
@@ -150,6 +220,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
+  const recordRecentLesson = useCallback(
+    (lesson: Omit<RecentLesson, 'visitedAt'> & { visitedAt?: number }) => {
+      setState((s) => ({
+        ...s,
+        recentLessons: upsertRecentLesson(s.recentLessons, {
+          ...lesson,
+          visitedAt: lesson.visitedAt ?? Date.now(),
+        }),
+      }))
+    },
+    [],
+  )
+
   const pack = useMemo(() => {
     void contentTick
     return state.targetLanguage ? getPack(state.targetLanguage) : null
@@ -159,6 +242,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       contentReady,
+      syncing,
       setTargetLanguage,
       completeOnboarding,
       resetOnboarding,
@@ -168,11 +252,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       isInCollection,
       getProgress,
       recordPractice,
+      recordRecentLesson,
       pack,
     }),
     [
       state,
       contentReady,
+      syncing,
       setTargetLanguage,
       completeOnboarding,
       resetOnboarding,
@@ -182,6 +268,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       isInCollection,
       getProgress,
       recordPractice,
+      recordRecentLesson,
       pack,
     ],
   )

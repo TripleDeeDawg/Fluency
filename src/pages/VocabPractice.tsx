@@ -40,6 +40,7 @@ export function VocabPractice() {
     isInCollection,
     getProgress,
     recordPractice,
+    recordRecentLesson,
   } = useApp()
   const navigate = useNavigate()
 
@@ -63,6 +64,17 @@ export function VocabPractice() {
     () => pack?.vocabulary.find((c) => c.id === categoryId) ?? null,
     [pack, categoryId],
   )
+
+  useEffect(() => {
+    if (!category || !state.targetLanguage) return
+    recordRecentLesson({
+      id: `vocab:${category.id}`,
+      kind: 'vocab',
+      language: state.targetLanguage,
+      title: category.name,
+      href: `/vocabulary/${category.id}`,
+    })
+  }, [category, recordRecentLesson, state.targetLanguage])
 
   const words: VocabWord[] = category?.words ?? []
   const mode = state.settings.mode

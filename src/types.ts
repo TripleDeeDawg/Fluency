@@ -91,12 +91,24 @@ export interface SentenceProgress {
   revealed?: boolean
 }
 
+export type RecentLessonKind = 'island' | 'vocab'
+
+export interface RecentLesson {
+  id: string
+  kind: RecentLessonKind
+  language: LanguageCode
+  title: string
+  href: string
+  visitedAt: number
+}
+
 export interface AppState {
   nativeLanguage: NativeCode
   targetLanguage: LanguageCode | null
   onboarded: boolean
   sentenceProgress: Record<string, SentenceProgress> // key: `${lang}:${sentenceId}`
   collections: string[] // sentence ids with lang prefix
+  recentLessons: RecentLesson[]
   practiceMinutes: number
   sessionsToday: number
   lastPracticeDate: string | null

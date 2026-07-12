@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
-import { todayKey } from '../lib/storage'
+import { formatRelativeTime, todayKey } from '../lib/storage'
 
 export function Home() {
   const { pack, state } = useApp()
@@ -14,6 +14,10 @@ export function Home() {
   const comprehension = Math.min(5, Math.floor(mastered / 10))
   const speaking = Math.min(5, Math.floor(state.practiceMinutes / 30))
   const todayMins = practicedToday ? Math.round(state.practiceMinutes) || 0 : 0
+
+  const recent = state.recentLessons
+    .filter((lesson) => lesson.language === state.targetLanguage)
+    .slice(0, 8)
 
   return (
     <div>
@@ -90,6 +94,35 @@ export function Home() {
           <p>Practice your saved vocab</p>
         </Link>
       </div>
+
+      {recent.length > 0 ? (
+        <section className="recent-section">
+          <div className="recent-header">
+            <h2>Recent Lessons</h2>
+            <Link to="/islands" className="recent-see-all">
+              See all
+            </Link>
+          </div>
+          <ul className="recent-list">
+            {recent.map((lesson) => (
+              <li key={lesson.id}>
+                <Link to={lesson.href} className="recent-card">
+                  <span className={`recent-thumb ${lesson.kind}`} aria-hidden="true">
+                    {lesson.kind === 'vocab' ? 'Aa' : '🏝️'}
+                  </span>
+                  <span className="recent-meta">
+                    <strong>{lesson.title}</strong>
+                    <span>{formatRelativeTime(lesson.visitedAt)}</span>
+                  </span>
+                  <span className="recent-play" aria-hidden="true">
+                    ▶
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <div className="tip-banner bottom-tip">
         <span className="tip-bulb">💡</span>

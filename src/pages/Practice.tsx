@@ -34,7 +34,7 @@ export function Practice() {
     islandId: string
     practiceType: PracticeType
   }>()
-  const { state, pack, contentReady, updateSettings, setStars, toggleCollection, isInCollection, getProgress, recordPractice } =
+  const { state, pack, contentReady, updateSettings, setStars, toggleCollection, isInCollection, getProgress, recordPractice, recordRecentLesson } =
     useApp()
   const navigate = useNavigate()
 
@@ -60,6 +60,17 @@ export function Practice() {
     state.targetLanguage && islandId
       ? findIsland(state.targetLanguage, islandId)
       : null
+
+  useEffect(() => {
+    if (!found || !practiceType || !state.targetLanguage) return
+    recordRecentLesson({
+      id: `island:${found.island.id}:${practiceType}`,
+      kind: 'island',
+      language: state.targetLanguage,
+      title: found.island.name,
+      href: `/practice/${found.island.id}/${practiceType}`,
+    })
+  }, [found?.island.id, found?.island.name, practiceType, recordRecentLesson, state.targetLanguage])
 
   const sentences: Sentence[] = useMemo(() => {
     if (!found || !practiceType) return []

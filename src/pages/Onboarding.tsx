@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
+import { useAuth } from '../context/AuthContext'
 import type { LanguageCode } from '../types'
 
 const LANGUAGES: { code: LanguageCode; flag: string; name: string; nativeName: string }[] = [
@@ -8,13 +10,14 @@ const LANGUAGES: { code: LanguageCode; flag: string; name: string; nativeName: s
 ]
 
 export function Onboarding() {
-  const { completeOnboarding, contentReady } = useApp()
+  const { completeOnboarding, contentReady, syncing } = useApp()
+  const { user, configured } = useAuth()
   const [step, setStep] = useState<'native' | 'target'>('native')
 
   return (
     <div className="onboarding">
       <div className="onboarding-card">
-        <div className="brand-mark">LingoIsle</div>
+        <div className="brand-mark">Fluency</div>
         {step === 'native' ? (
           <>
             <h1>What is your native language?</h1>
@@ -30,6 +33,23 @@ export function Onboarding() {
                 </span>
               </button>
             </div>
+            {configured ? (
+              <div className="auth-block">
+                <div className="auth-divider">
+                  <span>Save progress across devices</span>
+                </div>
+                {user ? (
+                  <p className="auth-signed-in">
+                    Signed in as <strong>{user.email}</strong>
+                    {syncing ? ' · Syncing…' : ''}
+                  </p>
+                ) : (
+                  <Link className="btn btn-primary" to="/sign-in" style={{ width: '100%' }}>
+                    Sign in
+                  </Link>
+                )}
+              </div>
+            ) : null}
           </>
         ) : (
           <>

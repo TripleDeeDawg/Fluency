@@ -9,9 +9,13 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "scrape:content": "node scripts/scrape-hyperlingua.mjs",
-    "scrape:vocab": "node scripts/scrape-vocabulary.mjs"
+    "scrape:vocab": "node scripts/scrape-vocabulary.mjs",
+    "mirror:audio": "node scripts/mirror-audio.mjs",
+    "mirror:audio:download": "node scripts/mirror-audio.mjs --download",
+    "mirror:audio:rewrite": "node scripts/mirror-audio.mjs --rewrite"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.109.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-router-dom": "^7.18.1"

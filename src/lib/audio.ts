@@ -1,7 +1,18 @@
-/** Prefer CDN MP3 audio; fall back to Web Speech API TTS. */
+/** Prefer local/CDN MP3 audio; fall back to Web Speech API TTS. */
 
 let voicesReady: Promise<SpeechSynthesisVoice[]> | null = null
 let currentAudio: HTMLAudioElement | null = null
+
+/** Map /audio/... paths to an external origin when VITE_AUDIO_BASE_URL is set (Vercel). */
+export function resolveAudioUrl(url?: string | null): string | null {
+  if (!url) return null
+  if (/^https?:\/\//i.test(url)) return url
+  const base = import.meta.env.VITE_AUDIO_BASE_URL?.replace(/\/$/, '')
+  if (base && url.startsWith('/audio/')) {
+    return `${base}${url.slice('/audio'.length)}`
+  }
+  return url
+}
 
 function loadVoices(): Promise<SpeechSynthesisVoice[]> {
   if (typeof window === 'undefined' || !window.speechSynthesis) {
@@ -140,12 +151,13 @@ export async function speak(
   lang: string,
   options?: { rate?: number; pitch?: number; audioUrl?: string | null },
 ): Promise<void> {
-  if (options?.audioUrl) {
+  const audioUrl = resolveAudioUrl(options?.audioUrl)
+  if (audioUrl) {
     try {
-      await playAudioUrl(options.audioUrl)
+      await playAudioUrl(audioUrl)
       return
     } catch (e) {
-      console.warn('CDN audio failed, falling back to TTS', e)
+      console.warn('Audio failed, falling back to TTS', e)
     }
   }
   await speakTts(text, lang, options)

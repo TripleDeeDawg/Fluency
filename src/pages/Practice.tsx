@@ -182,8 +182,8 @@ export function Practice() {
   return (
     <div>
       <div className="back-row">
-        <button className="btn btn-ghost" type="button" onClick={() => navigate(`/island/${island.id}`)}>
-          ← Back
+        <button className="btn btn-ghost" type="button" onClick={() => navigate(`/island/${island.id}`)} aria-label="Back">
+          ←
         </button>
       </div>
 

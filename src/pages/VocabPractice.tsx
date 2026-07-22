@@ -135,8 +135,8 @@ export function VocabPractice() {
   return (
     <div>
       <div className="back-row">
-        <button className="btn btn-ghost" type="button" onClick={() => navigate('/vocabulary')}>
-          ← Back
+        <button className="btn btn-ghost" type="button" onClick={() => navigate('/vocabulary')} aria-label="Back">
+          ←
         </button>
       </div>
 

@@ -54,8 +54,9 @@ export function IslandDetail() {
           className="btn btn-ghost"
           type="button"
           onClick={() => navigate(`/islands/${topic.id}`)}
+          aria-label="Back"
         >
-          ← Back
+          ←
         </button>
       </div>
 

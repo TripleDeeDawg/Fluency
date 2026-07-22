@@ -81,8 +81,9 @@ export function Onboarding() {
               style={{ marginTop: '1rem' }}
               type="button"
               onClick={() => setStep('native')}
+              aria-label="Back"
             >
-              ← Back
+              ←
             </button>
           </>
         )}

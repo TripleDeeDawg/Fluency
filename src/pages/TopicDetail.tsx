@@ -43,8 +43,8 @@ export function TopicDetail() {
     <div>
       <div className="hero-banner">
         <div className="back-row">
-          <button className="btn btn-ghost" type="button" onClick={() => navigate('/islands')}>
-            ← Back
+          <button className="btn btn-ghost" type="button" onClick={() => navigate('/islands')} aria-label="Back">
+            ←
           </button>
         </div>
         <h1>

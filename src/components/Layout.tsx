@@ -1,7 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import type { User } from '@supabase/supabase-js'
 import { useApp } from '../context/AppContext'
-import { useAuth } from '../context/AuthContext'
 
 const links = [
   { to: '/', label: 'Home', icon: '⌂', section: 'MAIN' },
@@ -13,26 +11,9 @@ const links = [
   { to: '/profile', label: 'Profile', icon: '☺', section: 'YOU' },
 ]
 
-function displayName(user: User) {
-  const meta = user.user_metadata ?? {}
-  const name = String(meta.full_name ?? meta.name ?? '').trim()
-  if (name) return name
-  if (user.email) return user.email.split('@')[0] ?? user.email
-  return 'Account'
-}
-
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  if (parts.length >= 2) return `${parts[0]![0] ?? ''}${parts[1]![0] ?? ''}`.toUpperCase()
-  return name.slice(0, 2).toUpperCase() || '?'
-}
-
 export function Layout() {
-  const { pack } = useApp()
-  const { user } = useAuth()
+  const { pack, persistent } = useApp()
   const navigate = useNavigate()
-  const name = user ? displayName(user) : null
-  const avatarUrl = user?.user_metadata?.avatar_url as string | undefined
 
   const sections = ['MAIN', 'LEARN', 'YOU'] as const
 
@@ -86,33 +67,19 @@ export function Layout() {
             ))}
         </div>
 
-        <div className={`sidebar-tip${user ? ' sidebar-tip-user' : ''}`}>
-          {user && name ? (
-            <button
-              className="sidebar-user"
-              type="button"
-              title={user.email ?? name}
-              aria-label={`Signed in as ${name}. Open profile`}
-              onClick={() => navigate('/profile')}
-            >
-              {avatarUrl ? (
-                <img
-                  className="sidebar-user-avatar"
-                  src={avatarUrl}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                />
-              ) : (
-                <span className="sidebar-user-avatar sidebar-user-initials" aria-hidden="true">
-                  {initials(name)}
-                </span>
-              )}
-              <span className="sidebar-user-name">{name}</span>
-            </button>
+        <div className="sidebar-tip">
+          {persistent ? (
+            <>
+              Progress saves automatically in this browser.{' '}
+              <button className="link-button" type="button" onClick={() => navigate('/profile')}>
+                Download a backup
+              </button>
+            </>
           ) : (
-            <button className="btn" type="button" onClick={() => navigate('/sign-in')}>
-              Sign in
-            </button>
+            <>
+              <strong>Progress can’t be saved</strong> in this browser (private window or blocked
+              storage).
+            </>
           )}
         </div>
       </aside>

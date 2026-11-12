@@ -1,6 +1,10 @@
 import type { LanguageCode, LanguagePack, Topic } from '../types'
+import { ALL_LANGUAGE_CODES } from '../languages'
 import { frenchPack as fallbackFrench } from './french'
 import { spanishPack as fallbackSpanish } from './spanish'
+import { stubPack } from './stubs'
+
+export { ALL_LANGUAGE_CODES }
 
 const cache: Partial<Record<LanguageCode, LanguagePack>> = {}
 let loadPromise: Promise<void> | null = null
@@ -8,6 +12,13 @@ let loadPromise: Promise<void> | null = null
 const fallbacks: Record<LanguageCode, LanguagePack> = {
   es: fallbackSpanish,
   fr: fallbackFrench,
+  de: stubPack('de', 'German', 'Deutsch', '🇩🇪', 'de-DE'),
+  it: stubPack('it', 'Italian', 'Italiano', '🇮🇹', 'it-IT'),
+  ar: stubPack('ar', 'Arabic', 'العربية', '🇸🇦', 'ar-SA'),
+  ru: stubPack('ru', 'Russian', 'Русский', '🇷🇺', 'ru-RU'),
+  pt: stubPack('pt', 'Portuguese (Brazil)', 'Português (Brasil)', '🇧🇷', 'pt-BR'),
+  zh: stubPack('zh', 'Chinese (Simplified)', '简体中文', '🇨🇳', 'zh-CN'),
+  tp: stubPack('tp', 'Toki Pona', 'toki pona', '🌴', 'en-US'),
 }
 
 function normalizeTag(tag?: string): Topic['tag'] {
@@ -34,20 +45,19 @@ function normalizePack(raw: LanguagePack, fallback: LanguagePack): LanguagePack 
 }
 
 export async function loadContentPacks(): Promise<void> {
-  const needsReload =
-    !cache.es ||
-    !cache.fr ||
-    (cache.es.vocabulary?.length ?? 0) < 10 ||
-    (cache.fr.vocabulary?.length ?? 0) < 10
+  const needsReload = ALL_LANGUAGE_CODES.some((code) => {
+    const pack = cache[code]
+    return !pack || (pack.topics?.length ?? 0) === 0
+  })
 
   if (!needsReload) return
-  if (loadPromise && !needsReload) return loadPromise
+  if (loadPromise) return loadPromise
 
   loadPromise = (async () => {
     try {
       await Promise.all(
-        (['es', 'fr'] as LanguageCode[]).map(async (code) => {
-          const res = await fetch(`/content/${code}.json?v=vocab1`)
+        ALL_LANGUAGE_CODES.map(async (code) => {
+          const res = await fetch(`/content/${code}.json?v=langs9`)
           if (!res.ok) throw new Error(`HTTP ${res.status} for ${code}.json`)
           const data = (await res.json()) as LanguagePack
           if (!data.topics?.length) throw new Error(`${code}.json has no topics`)
@@ -57,8 +67,9 @@ export async function loadContentPacks(): Promise<void> {
     } catch (e) {
       loadPromise = null
       console.warn('Failed to load content packs, using fallback', e)
-      cache.es = cache.es ?? fallbacks.es
-      cache.fr = cache.fr ?? fallbacks.fr
+      for (const code of ALL_LANGUAGE_CODES) {
+        cache[code] = cache[code] ?? fallbacks[code]
+      }
       throw e
     }
   })()

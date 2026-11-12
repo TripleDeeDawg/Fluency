@@ -9,13 +9,19 @@ import {
   type ReactNode,
 } from 'react'
 import { getPack, loadContentPacks } from '../data'
-import { loadState, saveState, todayKey, upsertRecentLesson } from '../lib/storage'
 import {
-  ensureProfile,
-  mergeLocalAndCloud,
-  pullUserData,
-  pushUserData,
-} from '../lib/sync'
+  connectDataFolder,
+  disconnectDataFolder,
+  downloadStateBackup,
+  getConnectedFolderName,
+  importStateFromFile,
+  mergeLocalAndFolder,
+  readStateFromConnectedFolder,
+  restoreFolderAccess,
+  supportsFolderSync,
+  writeStateToConnectedFolder,
+} from '../lib/localData'
+import { loadState, saveState, todayKey, upsertRecentLesson } from '../lib/storage'
 import type {
   AppState,
   LanguageCode,
@@ -24,12 +30,18 @@ import type {
   RecentLesson,
   SentenceProgress,
 } from '../types'
-import { useAuth } from './AuthContext'
 
 interface AppContextValue {
   state: AppState
   contentReady: boolean
-  syncing: boolean
+  dataFolderName: string | null
+  dataFolderReady: boolean
+  folderSyncSupported: boolean
+  savingToFolder: boolean
+  connectFolder: () => Promise<void>
+  disconnectFolder: () => Promise<void>
+  exportBackup: () => void
+  importBackup: (file: File) => Promise<void>
   setTargetLanguage: (code: LanguageCode) => void
   completeOnboarding: (code: LanguageCode) => void
   resetOnboarding: () => void
@@ -46,14 +58,14 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null)
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const { user, loading: authLoading } = useAuth()
   const [state, setState] = useState<AppState>(() => loadState())
   const [contentReady, setContentReady] = useState(false)
   const [contentTick, setContentTick] = useState(0)
-  const [syncing, setSyncing] = useState(false)
-  const [cloudReady, setCloudReady] = useState(false)
-  const hydratingRef = useRef(false)
-  const skipNextPushRef = useRef(false)
+  const [dataFolderName, setDataFolderName] = useState<string | null>(null)
+  const [dataFolderReady, setDataFolderReady] = useState(false)
+  const [savingToFolder, setSavingToFolder] = useState(false)
+  const folderHydratedRef = useRef(false)
+  const folderSyncSupported = supportsFolderSync()
 
   useEffect(() => {
     let cancelled = false
@@ -75,62 +87,89 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    saveState(state)
-  }, [state])
-
-  useEffect(() => {
-    if (authLoading) return
-
-    if (!user) {
-      setCloudReady(true)
-      setSyncing(false)
-      return
-    }
+    if (!folderSyncSupported) return
 
     let cancelled = false
-    setCloudReady(false)
-    setSyncing(true)
-    hydratingRef.current = true
-
     void (async () => {
       try {
-        await ensureProfile(user)
-        const cloud = await pullUserData(user.id)
+        const restored = await restoreFolderAccess()
         if (cancelled) return
-        skipNextPushRef.current = true
-        setState((prev) => mergeLocalAndCloud(prev, cloud))
-      } catch (err) {
-        console.error('Failed to load cloud progress', err)
-      } finally {
-        if (!cancelled) {
-          hydratingRef.current = false
-          setCloudReady(true)
-          setSyncing(false)
+        if (!restored) {
+          const name = await getConnectedFolderName()
+          if (!cancelled) {
+            setDataFolderName(name)
+            setDataFolderReady(false)
+          }
+          return
         }
+
+        setDataFolderName(restored.name)
+        setDataFolderReady(restored.ready)
+
+        if (restored.ready && !folderHydratedRef.current) {
+          const fromFolder = await readStateFromConnectedFolder()
+          if (cancelled) return
+          folderHydratedRef.current = true
+          if (fromFolder) {
+            setState((prev) => {
+              const merged = mergeLocalAndFolder(prev, fromFolder)
+              saveState(merged)
+              return merged
+            })
+          }
+        }
+      } catch (err) {
+        console.error('Failed to restore data folder', err)
       }
     })()
 
     return () => {
       cancelled = true
     }
-  }, [user, authLoading])
+  }, [folderSyncSupported])
 
   useEffect(() => {
-    if (!user || !cloudReady || hydratingRef.current) return
-    if (skipNextPushRef.current) {
-      skipNextPushRef.current = false
-      // Still push merged state once after hydrate so cloud gets local progress.
-    }
+    saveState(state)
+
+    if (!dataFolderReady) return
 
     const handle = window.setTimeout(() => {
-      setSyncing(true)
-      void pushUserData(user.id, state)
-        .catch((err) => console.error('Failed to sync progress', err))
-        .finally(() => setSyncing(false))
-    }, 700)
+      setSavingToFolder(true)
+      void writeStateToConnectedFolder(state)
+        .catch((err) => console.error('Failed to write data folder', err))
+        .finally(() => setSavingToFolder(false))
+    }, 500)
 
     return () => window.clearTimeout(handle)
-  }, [state, user, cloudReady])
+  }, [state, dataFolderReady])
+
+  const connectFolder = useCallback(async () => {
+    const name = await connectDataFolder()
+    setDataFolderName(name)
+    setDataFolderReady(true)
+    folderHydratedRef.current = true
+    await writeStateToConnectedFolder(state)
+  }, [state])
+
+  const disconnectFolder = useCallback(async () => {
+    await disconnectDataFolder()
+    setDataFolderName(null)
+    setDataFolderReady(false)
+    folderHydratedRef.current = false
+  }, [])
+
+  const exportBackup = useCallback(() => {
+    downloadStateBackup(state)
+  }, [state])
+
+  const importBackup = useCallback(async (file: File) => {
+    const next = await importStateFromFile(file)
+    setState(next)
+    saveState(next)
+    if (dataFolderReady) {
+      await writeStateToConnectedFolder(next)
+    }
+  }, [dataFolderReady])
 
   const setTargetLanguage = useCallback((code: LanguageCode) => {
     setState((s) => ({ ...s, targetLanguage: code }))
@@ -242,7 +281,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       contentReady,
-      syncing,
+      dataFolderName,
+      dataFolderReady,
+      folderSyncSupported,
+      savingToFolder,
+      connectFolder,
+      disconnectFolder,
+      exportBackup,
+      importBackup,
       setTargetLanguage,
       completeOnboarding,
       resetOnboarding,
@@ -258,7 +304,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [
       state,
       contentReady,
-      syncing,
+      dataFolderName,
+      dataFolderReady,
+      folderSyncSupported,
+      savingToFolder,
+      connectFolder,
+      disconnectFolder,
+      exportBackup,
+      importBackup,
       setTargetLanguage,
       completeOnboarding,
       resetOnboarding,

@@ -1,0 +1,267 @@
+{
+  "code": "tp",
+  "name": "Toki Pona",
+  "nativeName": "toki pona",
+  "flag": "🌴",
+  "speechLang": "en-US",
+  "topics": [
+    {
+      "id": "tp-topic-nimi-pu",
+      "name": "nimi pu",
+      "description": "The 120 core words from Toki Pona: The Language of Good.",
+      "icon": "📗",
+      "tag": "hot",
+      "islands": [
+        {
+          "id": "tp-island-particles",
+          "name": "Particles & Structure",
+          "nameTarget": "nimi pi nasin toki",
+          "description": "Grammar particles and structural words.",
+          "tag": "hot",
+          "sentences": [
+            { "id": "tp-a", "en": "(emotion / emphasis)", "target": "a" },
+            { "id": "tp-e", "en": "(marks the direct object)", "target": "e" },
+            { "id": "tp-en", "en": "and (between subjects)", "target": "en" },
+            { "id": "tp-la", "en": "(marks context / if)", "target": "la" },
+            { "id": "tp-li", "en": "(marks the predicate)", "target": "li" },
+            { "id": "tp-o", "en": "hey! / (marks commands)", "target": "o" },
+            { "id": "tp-pi", "en": "(groups modifiers)", "target": "pi" },
+            { "id": "tp-anu", "en": "or", "target": "anu" },
+            { "id": "tp-taso", "en": "but, only", "target": "taso" },
+            { "id": "tp-seme", "en": "what, which", "target": "seme" },
+            { "id": "tp-ni", "en": "this, that", "target": "ni" },
+            { "id": "tp-nanpa", "en": "number, (ordinal marker)", "target": "nanpa" }
+          ],
+          "dialogues": [],
+          "narrations": []
+        },
+        {
+          "id": "tp-island-people",
+          "name": "People & Pronouns",
+          "nameTarget": "jan",
+          "description": "Pronouns, people, and relationships.",
+          "sentences": [
+            { "id": "tp-mi", "en": "I, me, we, us", "target": "mi" },
+            { "id": "tp-sina", "en": "you", "target": "sina" },
+            { "id": "tp-ona", "en": "he, she, it, they", "target": "ona" },
+            { "id": "tp-jan", "en": "person, human, somebody", "target": "jan" },
+            { "id": "tp-meli", "en": "woman, female, feminine", "target": "meli" },
+            { "id": "tp-mije", "en": "man, male, masculine", "target": "mije" },
+            { "id": "tp-mama", "en": "parent, ancestor, caretaker", "target": "mama" },
+            { "id": "tp-kulupu", "en": "group, community, society", "target": "kulupu" },
+            { "id": "tp-olin", "en": "love, respect, affection", "target": "olin" }
+          ],
+          "dialogues": [],
+          "narrations": []
+        },
+        {
+          "id": "tp-island-qualities",
+          "name": "Qualities & States",
+          "nameTarget": "pona en ike",
+          "description": "Describing how things are.",
+          "sentences": [
+            { "id": "tp-pona", "en": "good, simple, useful, friendly", "target": "pona" },
+            { "id": "tp-ike", "en": "bad, complicated, unnecessary", "target": "ike" },
+            { "id": "tp-suli", "en": "big, tall, long, important, adult", "target": "suli" },
+            { "id": "tp-lili", "en": "small, little, young, few", "target": "lili" },
+            { "id": "tp-sin", "en": "new, fresh, another", "target": "sin" },
+            { "id": "tp-sama", "en": "same, similar, equal, like", "target": "sama" },
+            { "id": "tp-ante", "en": "different, other, changed", "target": "ante" },
+            { "id": "tp-nasa", "en": "strange, silly, unusual, drunk", "target": "nasa" },
+            { "id": "tp-mute", "en": "many, much, very, a lot", "target": "mute" },
+            { "id": "tp-ala", "en": "no, not, none, zero", "target": "ala" },
+            { "id": "tp-ale", "en": "all, every, everything, 100", "target": "ale" },
+            { "id": "tp-wawa", "en": "strong, powerful, energetic", "target": "wawa" },
+            { "id": "tp-suwi", "en": "sweet, cute, fragrant", "target": "suwi" },
+            { "id": "tp-jaki", "en": "dirty, disgusting, toxic", "target": "jaki" },
+            { "id": "tp-lete", "en": "cold, cool, raw, uncooked", "target": "lete" },
+            { "id": "tp-seli", "en": "fire, heat, warm, hot", "target": "seli" },
+            { "id": "tp-lon", "en": "at, in, on; real, true, exist", "target": "lon" },
+            { "id": "tp-weka", "en": "away, far, absent, missing", "target": "weka" },
+            { "id": "tp-awen", "en": "stay, remain, keep, continue, protect", "target": "awen" },
+            { "id": "tp-pakala", "en": "broken, damaged, mistake, mess up", "target": "pakala" },
+            { "id": "tp-moli", "en": "dead, die, death, kill", "target": "moli" }
+          ],
+          "dialogues": [],
+          "narrations": []
+        },
+        {
+          "id": "tp-island-actions",
+          "name": "Actions & Doing",
+          "nameTarget": "pali",
+          "description": "Verbs and doing words.",
+          "sentences": [
+            { "id": "tp-pali", "en": "do, make, work, activity", "target": "pali" },
+            { "id": "tp-kama", "en": "come, arrive, become, happen", "target": "kama" },
+            { "id": "tp-tawa", "en": "go, move, toward, for", "target": "tawa" },
+            { "id": "tp-open", "en": "open, begin, start", "target": "open" },
+            { "id": "tp-pini", "en": "end, finish, stop, closed", "target": "pini" },
+            { "id": "tp-pana", "en": "give, send, put, release", "target": "pana" },
+            { "id": "tp-jo", "en": "have, hold, contain", "target": "jo" },
+            { "id": "tp-alasa", "en": "hunt, forage, seek, try to find", "target": "alasa" },
+            { "id": "tp-utala", "en": "fight, battle, compete, attack", "target": "utala" },
+            { "id": "tp-wile", "en": "want, need, wish, must", "target": "wile" },
+            { "id": "tp-ken", "en": "can, possible, ability, permission", "target": "ken" },
+            { "id": "tp-kepeken", "en": "using, with (a tool)", "target": "kepeken" },
+            { "id": "tp-moku", "en": "eat, drink, consume; food", "target": "moku" },
+            { "id": "tp-lape", "en": "sleep, rest", "target": "lape" },
+            { "id": "tp-musi", "en": "fun, play, game, art, entertain", "target": "musi" },
+            { "id": "tp-unpa", "en": "sex, sexual", "target": "unpa" }
+          ],
+          "dialogues": [],
+          "narrations": []
+        },
+        {
+          "id": "tp-island-body-senses",
+          "name": "Body & Senses",
+          "nameTarget": "sijelo",
+          "description": "The body, senses, and mind.",
+          "sentences": [
+            { "id": "tp-sijelo", "en": "body, physical form, torso", "target": "sijelo" },
+            { "id": "tp-lawa", "en": "head, mind; control, lead, rule", "target": "lawa" },
+            { "id": "tp-lukin", "en": "eye, see, look, watch, try", "target": "lukin" },
+            { "id": "tp-kute", "en": "ear, hear, listen, obey", "target": "kute" },
+            { "id": "tp-uta", "en": "mouth, lips, oral", "target": "uta" },
+            { "id": "tp-nena", "en": "bump, nose, hill, mountain, button", "target": "nena" },
+            { "id": "tp-luka", "en": "hand, arm; five", "target": "luka" },
+            { "id": "tp-noka", "en": "foot, leg, base", "target": "noka" },
+            { "id": "tp-monsi", "en": "back, rear, behind", "target": "monsi" },
+            { "id": "tp-sinpin", "en": "face, front, wall, chest", "target": "sinpin" },
+            { "id": "tp-insa", "en": "inside, center, stomach, content", "target": "insa" },
+            { "id": "tp-selo", "en": "skin, outer layer, bark, boundary", "target": "selo" },
+            { "id": "tp-pilin", "en": "feel, feeling, emotion, heart", "target": "pilin" },
+            { "id": "tp-sona", "en": "know, knowledge, wisdom, information", "target": "sona" },
+            { "id": "tp-toki", "en": "speak, say, language, communication", "target": "toki" },
+            { "id": "tp-kalama", "en": "sound, noise; make a sound", "target": "kalama" },
+            { "id": "tp-nimi", "en": "word, name", "target": "nimi" },
+            { "id": "tp-sitelen", "en": "image, picture, writing, draw, write", "target": "sitelen" }
+          ],
+          "dialogues": [],
+          "narrations": []
+        },
+        {
+          "id": "tp-island-nature",
+          "name": "Nature & Animals",
+          "nameTarget": "ma en soweli",
+          "description": "Living things and the natural world.",
+          "sentences": [
+            { "id": "tp-ma", "en": "land, earth, country, outdoors", "target": "ma" },
+            { "id": "tp-suno", "en": "sun, light, brightness", "target": "suno" },
+            { "id": "tp-mun", "en": "moon, lunar, night-sky object", "target": "mun" },
+            { "id": "tp-telo", "en": "water, liquid, wet, wash, drink", "target": "telo" },
+            { "id": "tp-kon", "en": "air, breath, spirit, essence", "target": "kon" },
+            { "id": "tp-ko", "en": "paste, powder, semi-solid", "target": "ko" },
+            { "id": "tp-kiwen", "en": "hard, solid, stone, metal", "target": "kiwen" },
+            { "id": "tp-kasi", "en": "plant, vegetation, herb, leaf", "target": "kasi" },
+            { "id": "tp-kili", "en": "fruit, vegetable, mushroom", "target": "kili" },
+            { "id": "tp-soweli", "en": "land animal, mammal", "target": "soweli" },
+            { "id": "tp-waso", "en": "bird, flying animal", "target": "waso" },
+            { "id": "tp-kala", "en": "fish, sea creature", "target": "kala" },
+            { "id": "tp-akesi", "en": "lizard, reptile, amphibian", "target": "akesi" },
+            { "id": "tp-pipi", "en": "bug, insect, spider", "target": "pipi" },
+            { "id": "tp-mu", "en": "(animal sound)", "target": "mu" }
+          ],
+          "dialogues": [],
+          "narrations": []
+        },
+        {
+          "id": "tp-island-places-things",
+          "name": "Places & Objects",
+          "nameTarget": "tomo en ijo",
+          "description": "Buildings, tools, and everyday things.",
+          "sentences": [
+            { "id": "tp-ijo", "en": "thing, object, matter, stuff", "target": "ijo" },
+            { "id": "tp-tomo", "en": "house, building, room, indoor space", "target": "tomo" },
+            { "id": "tp-supa", "en": "horizontal surface, furniture, table", "target": "supa" },
+            { "id": "tp-lupa", "en": "hole, door, window, orifice", "target": "lupa" },
+            { "id": "tp-poki", "en": "container, box, bowl, cup", "target": "poki" },
+            { "id": "tp-ilo", "en": "tool, device, machine, instrument", "target": "ilo" },
+            { "id": "tp-lipu", "en": "flat object, paper, card, document", "target": "lipu" },
+            { "id": "tp-linja", "en": "long flexible thing, line, hair, cord", "target": "linja" },
+            { "id": "tp-palisa", "en": "long hard object, stick, rod, branch", "target": "palisa" },
+            { "id": "tp-sike", "en": "circle, ball, wheel, cycle, year", "target": "sike" },
+            { "id": "tp-len", "en": "cloth, clothing, fabric, cover", "target": "len" },
+            { "id": "tp-pan", "en": "grain, cereal, bread, pasta", "target": "pan" },
+            { "id": "tp-mani", "en": "money, wealth, large domesticated animal", "target": "mani" },
+            { "id": "tp-esun", "en": "market, shop, trade, transaction", "target": "esun" },
+            { "id": "tp-pu", "en": "interacting with Toki Pona: The Language of Good", "target": "pu" }
+          ],
+          "dialogues": [],
+          "narrations": []
+        },
+        {
+          "id": "tp-island-space-time",
+          "name": "Space, Time & Path",
+          "nameTarget": "tenpo en nasin",
+          "description": "Location, direction, and time.",
+          "sentences": [
+            { "id": "tp-tenpo", "en": "time, moment, period, occasion", "target": "tenpo" },
+            { "id": "tp-nasin", "en": "way, path, road, method, doctrine", "target": "nasin" },
+            { "id": "tp-poka", "en": "side, hip, nearby, beside", "target": "poka" },
+            { "id": "tp-anpa", "en": "down, below, bottom, humble", "target": "anpa" },
+            { "id": "tp-sewi", "en": "up, above, high, sky, sacred", "target": "sewi" },
+            { "id": "tp-tan", "en": "from, because of, cause, origin", "target": "tan" },
+            { "id": "tp-wan", "en": "one, unique, united", "target": "wan" },
+            { "id": "tp-tu", "en": "two, pair, divide in two", "target": "tu" }
+          ],
+          "dialogues": [],
+          "narrations": []
+        },
+        {
+          "id": "tp-island-colors",
+          "name": "Colors",
+          "nameTarget": "kule",
+          "description": "Color words.",
+          "sentences": [
+            { "id": "tp-kule", "en": "color, colorful, painted", "target": "kule" },
+            { "id": "tp-loje", "en": "red, reddish", "target": "loje" },
+            { "id": "tp-jelo", "en": "yellow, yellowish", "target": "jelo" },
+            { "id": "tp-laso", "en": "blue, green, bluish-green", "target": "laso" },
+            { "id": "tp-pimeja", "en": "black, dark, shadow", "target": "pimeja" },
+            { "id": "tp-walo", "en": "white, light-colored, pale", "target": "walo" }
+          ],
+          "dialogues": [],
+          "narrations": []
+        }
+      ]
+    },
+    {
+      "id": "tp-topic-nimi-ku",
+      "name": "nimi ku suli",
+      "description": "Important additional words from Toki Pona Dictionary (2021).",
+      "icon": "📘",
+      "tag": "new",
+      "islands": [
+        {
+          "id": "tp-island-ku-suli",
+          "name": "Extended Words",
+          "nameTarget": "nimi ku suli",
+          "description": "Widely used words beyond the original 120.",
+          "tag": "new",
+          "sentences": [
+            { "id": "tp-namako", "en": "extra, additional, spice, seasoning", "target": "namako" },
+            { "id": "tp-kin", "en": "also, too, indeed", "target": "kin" },
+            { "id": "tp-oko", "en": "eye", "target": "oko" },
+            { "id": "tp-kipisi", "en": "cut, divide, slice, part", "target": "kipisi" },
+            { "id": "tp-leko", "en": "square, block, stairs", "target": "leko" },
+            { "id": "tp-monsuta", "en": "monster, fear, scary, danger", "target": "monsuta" },
+            { "id": "tp-tonsi", "en": "non-binary, gender-nonconforming, transgender", "target": "tonsi" },
+            { "id": "tp-jasima", "en": "reflect, mirror, opposite", "target": "jasima" },
+            { "id": "tp-kijetesantakalu", "en": "raccoon; any procyonid", "target": "kijetesantakalu" },
+            { "id": "tp-soko", "en": "mushroom, fungus", "target": "soko" },
+            { "id": "tp-meso", "en": "average, medium, neither extreme", "target": "meso" },
+            { "id": "tp-epiku", "en": "epic, awesome", "target": "epiku" },
+            { "id": "tp-kokosila", "en": "speak another language when Toki Pona is expected", "target": "kokosila" },
+            { "id": "tp-lanpan", "en": "take, grab, steal, seize", "target": "lanpan" },
+            { "id": "tp-n", "en": "um, hmm, (thinking sound)", "target": "n" },
+            { "id": "tp-misikeke", "en": "medicine, cure, medical", "target": "misikeke" },
+            { "id": "tp-ku", "en": "interacting with Toki Pona Dictionary", "target": "ku" }
+          ],
+          "dialogues": [],
+          "narrations": []
+        }
+      ]
+    }
+  ],
+  "vocabulary": []
+}

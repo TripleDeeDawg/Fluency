@@ -13,6 +13,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { contentFiles } from './languages.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, '..')
@@ -20,11 +21,13 @@ const contentDir = path.join(root, 'public', 'content')
 const audioDir = path.join(root, 'public', 'audio')
 const mapPath = path.join(root, 'public', 'audio', 'url-map.json')
 
-const CONTENT_FILES = ['es.json', 'fr.json', 'vocab-es.json', 'vocab-fr.json']
-
 const args = process.argv.slice(2)
 const downloadOnly = args.includes('--download')
 const rewriteOnly = args.includes('--rewrite')
+const requestedLanguage = args.find((a) => a.startsWith('--language='))?.split('=')[1]
+const CONTENT_FILES = requestedLanguage
+  ? [`${requestedLanguage}.json`, `vocab-${requestedLanguage}.json`]
+  : contentFiles()
 const concurrency = Number(
   args.find((a) => a.startsWith('--concurrency='))?.split('=')[1] ?? 24,
 )

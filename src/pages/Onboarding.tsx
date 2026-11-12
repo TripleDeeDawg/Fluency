@@ -1,17 +1,21 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { ALL_LANGUAGE_CODES, getPack } from '../data'
 import { useApp } from '../context/AppContext'
-import { useAuth } from '../context/AuthContext'
 import type { LanguageCode } from '../types'
 
-const LANGUAGES: { code: LanguageCode; flag: string; name: string; nativeName: string }[] = [
-  { code: 'es', flag: '🇪🇸', name: 'Spanish', nativeName: 'Español' },
-  { code: 'fr', flag: '🇫🇷', name: 'French', nativeName: 'Français' },
-]
+const LANGUAGES: { code: LanguageCode; flag: string; name: string; nativeName: string }[] =
+  ALL_LANGUAGE_CODES.map((code) => {
+    const pack = getPack(code)
+    return {
+      code,
+      flag: pack.flag,
+      name: pack.name,
+      nativeName: pack.nativeName,
+    }
+  })
 
 export function Onboarding() {
-  const { completeOnboarding, contentReady, syncing } = useApp()
-  const { user, configured } = useAuth()
+  const { completeOnboarding, contentReady } = useApp()
   const [step, setStep] = useState<'native' | 'target'>('native')
 
   return (
@@ -33,23 +37,6 @@ export function Onboarding() {
                 </span>
               </button>
             </div>
-            {configured ? (
-              <div className="auth-block">
-                <div className="auth-divider">
-                  <span>Save progress across devices</span>
-                </div>
-                {user ? (
-                  <p className="auth-signed-in">
-                    Signed in as <strong>{user.email}</strong>
-                    {syncing ? ' · Syncing…' : ''}
-                  </p>
-                ) : (
-                  <Link className="btn btn-primary" to="/sign-in" style={{ width: '100%' }}>
-                    Sign in
-                  </Link>
-                )}
-              </div>
-            ) : null}
           </>
         ) : (
           <>

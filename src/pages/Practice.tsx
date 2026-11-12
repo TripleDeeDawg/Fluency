@@ -86,12 +86,14 @@ export function Practice() {
       )
     }
     return (found.island.narrations ?? []).flatMap((n) =>
-      n.paragraphs.map((p, idx) => ({
-        id: `${n.id}-${idx}`,
-        en: p.en,
-        target: p.target,
-        audioUrl: p.audioUrl,
-      })),
+      n.paragraphs
+        .filter((p) => p.en.trim() || p.target.trim())
+        .map((p, idx) => ({
+          id: `${n.id}-${idx}`,
+          en: p.en,
+          target: p.target,
+          audioUrl: p.audioUrl,
+        })),
     )
   }, [found, practiceType])
 
@@ -324,7 +326,9 @@ export function Practice() {
               </button>
               <div className="sentence-body">
                 {showTarget ? (
-                  <div className="sentence-target">{s.target}</div>
+                  <div className="sentence-target" dir={state.targetLanguage === 'ar' ? 'rtl' : undefined}>
+                    {s.target}
+                  </div>
                 ) : (
                   <div className="sentence-target" style={{ color: 'var(--text-muted)' }}>
                     Say it in {pack.name}…

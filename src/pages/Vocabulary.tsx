@@ -20,21 +20,21 @@ const LEVEL_META: Record<
 > = {
   beginner: {
     label: 'Beginner',
-    color: '#16a34a',
-    soft: '#e8f8ee',
-    badge: '#22c55e',
+    color: 'var(--green)',
+    soft: 'var(--surface-2)',
+    badge: 'var(--green)',
   },
   intermediate: {
     label: 'Intermediate',
-    color: '#ea580c',
-    soft: '#fff1e7',
-    badge: '#f97316',
+    color: 'var(--amber)',
+    soft: 'var(--surface-2)',
+    badge: 'var(--amber)',
   },
   advanced: {
     label: 'Advanced',
-    color: '#dc2626',
-    soft: '#fdecec',
-    badge: '#ef4444',
+    color: 'var(--red)',
+    soft: 'var(--surface-2)',
+    badge: 'var(--red)',
   },
 }
 
@@ -139,7 +139,6 @@ export function Vocabulary() {
         <p>Build your word power</p>
         <div className="hero-stats">
           <div className="hero-stat">
-            <span>🪙</span>
             <strong>{totalCats}</strong>
             <span>categories</span>
           </div>
@@ -176,8 +175,8 @@ export function Vocabulary() {
                       style={{ display: 'block' }}
                     >
                       <div style={{ display: 'flex', gap: '0.85rem', alignItems: 'center' }}>
-                        <span className="book-icon" style={{ background: meta.soft, color: meta.color }}>
-                          📖
+                        <span className="book-icon" style={{ color: meta.color }}>
+                          {cat.words.length}
                         </span>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <h3 style={{ margin: 0 }}>{g.title}</h3>
@@ -201,7 +200,7 @@ export function Vocabulary() {
                         setExpanded((e) => ({ ...e, [g.key]: !e[g.key] }))
                       }
                     >
-                      <span className="cefr-circle" style={{ background: meta.badge }}>
+                      <span className="cefr-circle" style={{ color: meta.badge }}>
                         {g.title}
                       </span>
                       <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>

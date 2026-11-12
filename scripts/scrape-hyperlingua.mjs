@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * Scrapes HyperLingua FR + ES island content (sentences, dialogs, stories)
- * into public/content/{es,fr}.json for LingoIsle.
+ * Scrapes HyperLingua island content (sentences, dialogs, stories)
+ * into public/content/{code}.json for every language in languages.mjs.
  */
-import { writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { LANGUAGES } from './languages.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = join(ROOT, 'public', 'content')
@@ -121,16 +122,19 @@ async function fetchIslandBundle(islandMeta, langCode, token) {
           id: String(full.id),
           title: full.title ?? st.title,
           titleTarget: full.title,
-          paragraphs: (full.sentences ?? []).map((line) => {
-            const m = mapSentence(line)
-            return {
-              en: m.en,
-              target: m.target,
-              audioUrl: m.audioUrl,
-            }
-          }),
+          paragraphs: (full.sentences ?? [])
+            .map((line) => {
+              const m = mapSentence(line)
+              return {
+                en: m.en,
+                target: m.target,
+                audioUrl: m.audioUrl,
+              }
+            })
+            .filter((p) => p.en.trim() || p.target.trim()),
         })
       }
+      narrations = narrations.filter((n) => n.paragraphs.length > 0)
     } catch (e) {
       console.warn(`  stories failed for island ${id}:`, e.message)
     }
@@ -155,14 +159,15 @@ async function fetchIslandBundle(islandMeta, langCode, token) {
   }
 }
 
-async function scrapeLanguage(langCode, shortCode, flag, name, nativeName, speechLang, topics, token) {
-  console.log(`\n=== Scraping ${langCode} ===`)
+async function scrapeLanguage(lang, topics, token) {
+  const { hlCode, shortCode, flag, name, nativeName, speechLang } = lang
+  console.log(`\n=== Scraping ${hlCode} (${shortCode}) ===`)
   const outTopics = []
 
   for (const topic of topics) {
     console.log(`Topic: ${topic.name} (${topic.id})`)
     const islandsRes = await api(
-      `/api/islands?languageCode=${langCode}&nativeLanguageCode=en-US&topicId=${topic.id}&pageSize=100`,
+      `/api/islands?languageCode=${hlCode}&nativeLanguageCode=en-US&topicId=${topic.id}&pageSize=100`,
       token,
     )
     const islandList = islandsRes.data ?? islandsRes.items ?? islandsRes
@@ -171,7 +176,7 @@ async function scrapeLanguage(langCode, shortCode, flag, name, nativeName, speec
     for (const meta of islandList) {
       process.stdout.write(`  island ${meta.id} ${meta.name}... `)
       try {
-        const bundle = await fetchIslandBundle(meta, langCode, token)
+        const bundle = await fetchIslandBundle(meta, hlCode, token)
         islands.push(bundle)
         console.log(
           `${bundle.sentences.length} sent, ${bundle.dialogues.length} dlg, ${bundle.narrations.length} nar`,
@@ -179,7 +184,6 @@ async function scrapeLanguage(langCode, shortCode, flag, name, nativeName, speec
       } catch (e) {
         console.log('FAIL', e.message)
       }
-      // gentle rate limit
       await new Promise((r) => setTimeout(r, 80))
     }
 
@@ -201,7 +205,18 @@ async function scrapeLanguage(langCode, shortCode, flag, name, nativeName, speec
     flag,
     speechLang,
     topics: outTopics,
-    vocabulary: [], // kept empty; vocab builder can stay optional
+    vocabulary: [],
+  }
+}
+
+function packSummary(pack) {
+  return {
+    topics: pack.topics.length,
+    islands: pack.topics.reduce((n, t) => n + t.islands.length, 0),
+    sentences: pack.topics.reduce(
+      (n, t) => n + t.islands.reduce((m, i) => m + i.sentences.length, 0),
+      0,
+    ),
   }
 }
 
@@ -210,51 +225,29 @@ async function main() {
   const token = await guestToken()
   const topics = (await api('/api/topics?languageCode=en-US', token)).items
 
-  const es = await scrapeLanguage(
-    'es-ES',
-    'es',
-    '🇪🇸',
-    'Spanish',
-    'Español',
-    'es-ES',
-    topics,
-    token,
-  )
-  writeFileSync(join(OUT, 'es.json'), JSON.stringify(es))
-  console.log('Wrote es.json')
-
-  const fr = await scrapeLanguage(
-    'fr-FR',
-    'fr',
-    '🇫🇷',
-    'French',
-    'Français',
-    'fr-FR',
-    topics,
-    token,
-  )
-  writeFileSync(join(OUT, 'fr.json'), JSON.stringify(fr))
-  console.log('Wrote fr.json')
-
-  const summary = {
-    es: {
-      topics: es.topics.length,
-      islands: es.topics.reduce((n, t) => n + t.islands.length, 0),
-      sentences: es.topics.reduce(
-        (n, t) => n + t.islands.reduce((m, i) => m + i.sentences.length, 0),
-        0,
-      ),
-    },
-    fr: {
-      topics: fr.topics.length,
-      islands: fr.topics.reduce((n, t) => n + t.islands.length, 0),
-      sentences: fr.topics.reduce(
-        (n, t) => n + t.islands.reduce((m, i) => m + i.sentences.length, 0),
-        0,
-      ),
-    },
+  const requested = process.argv.find((arg) => arg.startsWith('--language='))?.split('=')[1]
+  const languages = requested
+    ? LANGUAGES.filter((lang) => lang.shortCode === requested || lang.hlCode === requested)
+    : LANGUAGES
+  if (requested && languages.length === 0) {
+    throw new Error(`Unknown language: ${requested}`)
   }
-  writeFileSync(join(OUT, 'summary.json'), JSON.stringify(summary, null, 2))
+
+  const summaryPath = join(OUT, 'summary.json')
+  let summary = {}
+  try {
+    summary = JSON.parse(readFileSync(summaryPath, 'utf8'))
+  } catch {
+    // Start a new summary when none exists yet.
+  }
+  for (const lang of languages) {
+    const pack = await scrapeLanguage(lang, topics, token)
+    writeFileSync(join(OUT, `${lang.shortCode}.json`), JSON.stringify(pack))
+    console.log(`Wrote ${lang.shortCode}.json`)
+    summary[lang.shortCode] = packSummary(pack)
+  }
+
+  writeFileSync(summaryPath, JSON.stringify(summary, null, 2))
   console.log(summary)
 }
 

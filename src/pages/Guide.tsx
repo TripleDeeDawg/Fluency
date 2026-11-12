@@ -61,8 +61,8 @@ export function Guide() {
       <div className="guide-section">
         <h2>About audio</h2>
         <p>
-          Each phrase uses native MP3 audio when available (French and Spanish clips served
-          locally from this app). If a clip fails to load, the app falls back to your browser’s
+          Each phrase uses native MP3 audio from <code>public/audio</code> when available
+          (French and Spanish). If a clip fails to load, the app falls back to your browser’s
           text-to-speech with fr-FR / es-ES voices.
         </p>
       </div>

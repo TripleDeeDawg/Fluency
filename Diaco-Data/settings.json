@@ -1,0 +1,7 @@
+{
+  "repetitions": 1,
+  "pauseSeconds": 0.5,
+  "mode": "listen-repeat",
+  "showTargetFirst": true,
+  "autoPlay": true
+}

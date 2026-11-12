@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * Scrapes HyperLingua Vocabulary Builder for FR + ES into
- * public/content/vocab-{es,fr}.json and merges into language packs.
+ * Scrapes HyperLingua Vocabulary Builder for every language in languages.mjs
+ * into public/content/vocab-{code}.json and merges into language packs.
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { LANGUAGES } from './languages.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = join(ROOT, 'public', 'content')
@@ -48,15 +49,14 @@ async function scrapeLang(langCode, shortCode) {
       nameTarget: cat.targetName || '',
       description: cat.nativeDescription || cat.description || '',
       descriptionTarget: cat.targetDescription || '',
-      level: cat.level, // beginner | intermediate | advanced
+      level: cat.level,
       displayOrder: cat.displayOrder ?? 0,
-      words: items, // phrase-style vocab items (with audio)
+      words: items,
     })
     console.log(`${items.length} items`)
     await new Promise((r) => setTimeout(r, 60))
   }
 
-  // Stable UI order: beginner → intermediate → advanced, then displayOrder
   const levelRank = { beginner: 0, intermediate: 1, advanced: 2 }
   categories.sort(
     (a, b) =>
@@ -86,26 +86,29 @@ function mergeIntoPack(shortCode, vocab) {
 
 async function main() {
   mkdirSync(OUT, { recursive: true })
-
-  const es = await scrapeLang('es-ES', 'es')
-  writeFileSync(join(OUT, 'vocab-es.json'), JSON.stringify(es))
-  mergeIntoPack('es', es)
-
-  const fr = await scrapeLang('fr-FR', 'fr')
-  writeFileSync(join(OUT, 'vocab-fr.json'), JSON.stringify(fr))
-  mergeIntoPack('fr', fr)
-
-  const summary = {
-    es: {
-      categories: es.categories.length,
-      items: es.categories.reduce((n, c) => n + c.words.length, 0),
-    },
-    fr: {
-      categories: fr.categories.length,
-      items: fr.categories.reduce((n, c) => n + c.words.length, 0),
-    },
+  const requested = process.argv.find((arg) => arg.startsWith('--language='))?.split('=')[1]
+  const languages = requested
+    ? LANGUAGES.filter((lang) => lang.shortCode === requested || lang.hlCode === requested)
+    : LANGUAGES
+  if (requested && languages.length === 0) {
+    throw new Error(`Unknown language: ${requested}`)
   }
-  writeFileSync(join(OUT, 'vocab-summary.json'), JSON.stringify(summary, null, 2))
+
+  const summaryPath = join(OUT, 'vocab-summary.json')
+  let summary = {}
+  if (existsSync(summaryPath)) summary = JSON.parse(readFileSync(summaryPath, 'utf8'))
+
+  for (const lang of languages) {
+    const vocab = await scrapeLang(lang.hlCode, lang.shortCode)
+    writeFileSync(join(OUT, `vocab-${lang.shortCode}.json`), JSON.stringify(vocab))
+    mergeIntoPack(lang.shortCode, vocab)
+    summary[lang.shortCode] = {
+      categories: vocab.categories.length,
+      items: vocab.categories.reduce((n, c) => n + c.words.length, 0),
+    }
+  }
+
+  writeFileSync(summaryPath, JSON.stringify(summary, null, 2))
   console.log(summary)
 }
 

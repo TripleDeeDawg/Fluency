@@ -52,7 +52,12 @@ export function Collections() {
                   ▶
                 </button>
                 <div className="sentence-body">
-                  <div className="sentence-target">{s.target}</div>
+                  <div
+                    className="sentence-target"
+                    dir={state.targetLanguage === 'ar' ? 'rtl' : undefined}
+                  >
+                    {s.target}
+                  </div>
                   <div className="sentence-en">{s.en}</div>
                   <div className="sentence-en">Stars: {getProgress(s.id).stars}/5</div>
                 </div>

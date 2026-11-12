@@ -8,5 +8,40 @@
     "topics": 8,
     "islands": 54,
     "sentences": 9023
+  },
+  "de": {
+    "topics": 8,
+    "islands": 54,
+    "sentences": 9023
+  },
+  "it": {
+    "topics": 8,
+    "islands": 54,
+    "sentences": 9006
+  },
+  "ar": {
+    "topics": 8,
+    "islands": 54,
+    "sentences": 9023
+  },
+  "ru": {
+    "topics": 8,
+    "islands": 54,
+    "sentences": 9005
+  },
+  "pt": {
+    "topics": 8,
+    "islands": 54,
+    "sentences": 8992
+  },
+  "tp": {
+    "topics": 2,
+    "islands": 10,
+    "sentences": 137
+  },
+  "zh": {
+    "topics": 8,
+    "islands": 54,
+    "sentences": 9022
   }
 }

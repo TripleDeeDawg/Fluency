@@ -21,12 +21,10 @@ export function Islands() {
         <p>Explore curated topic collections with dialogues, stories, and sentences.</p>
         <div className="hero-stats">
           <div className="hero-stat">
-            <span>📚</span>
             <strong>{pack.topics.length}</strong>
             <span>Topics</span>
           </div>
           <div className="hero-stat">
-            <span>🏝️</span>
             <strong>{islandCount}</strong>
             <span>Islands</span>
           </div>
@@ -48,7 +46,7 @@ export function Islands() {
                 {topic.tag && <span className={`tag ${topic.tag}`}>{topic.tag}</span>}
               </div>
               <p>{topic.description}</p>
-              <div className="topic-card-meta">🏆 {topic.islands.length} islands</div>
+              <div className="topic-card-meta">{topic.islands.length} islands</div>
             </div>
             <span className="topic-chevron">›</span>
           </Link>

@@ -1,0 +1,521 @@
+{
+  "nativeLanguage": "en",
+  "targetLanguage": "ar",
+  "onboarded": true,
+  "sentenceProgress": {
+    "fr:18630": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18631": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18632": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18633": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18634": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18635": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18637": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18636": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18638": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18639": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18640": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18641": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18643": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18642": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18644": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18645": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18646": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18647": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18648": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18649": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18650": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18651": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18652": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18653": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18654": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18655": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18656": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18657": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18658": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18659": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18660": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18661": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18662": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18663": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18664": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18665": {
+      "stars": 5,
+      "revealed": false
+    },
+    "tp:tp-pona": {
+      "stars": 5,
+      "revealed": false
+    },
+    "tp:tp-ike": {
+      "stars": 5,
+      "revealed": false
+    },
+    "tp:tp-suli": {
+      "stars": 5,
+      "revealed": false
+    },
+    "tp:tp-lili": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18666": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18667": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18668": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18669": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18670": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18671": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18672": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18673": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18674": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18675": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18676": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18677": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18678": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18679": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18680": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18681": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18682": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18683": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18684": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18685": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18686": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18687": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18688": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18689": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18690": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18691": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18692": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18693": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18694": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18695": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18696": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18697": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18698": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18699": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18700": {
+      "stars": 5,
+      "revealed": false
+    },
+    "fr:18701": {
+      "stars": 5,
+      "revealed": false
+    },
+    "ar:6037": {
+      "stars": 5,
+      "revealed": false
+    },
+    "ar:6341": {
+      "stars": 5,
+      "revealed": false
+    },
+    "ar:6038": {
+      "stars": 5,
+      "revealed": false
+    },
+    "ar:6342": {
+      "stars": 5,
+      "revealed": false
+    },
+    "ar:7546": {
+      "stars": 5,
+      "revealed": false
+    },
+    "ar:6073": {
+      "stars": 5,
+      "revealed": false
+    },
+    "ar:6083": {
+      "stars": 5,
+      "revealed": false
+    },
+    "ar:6084": {
+      "stars": 5,
+      "revealed": false
+    },
+    "ar:12885": {
+      "stars": 5,
+      "revealed": false
+    },
+    "ar:18630": {
+      "stars": 5,
+      "revealed": false
+    },
+    "ar:18631": {
+      "stars": 5,
+      "revealed": false
+    },
+    "ar:18632": {
+      "stars": 5,
+      "revealed": false
+    },
+    "ar:18633": {
+      "stars": 5,
+      "revealed": false
+    },
+    "ar:18634": {
+      "stars": 5,
+      "revealed": false
+    },
+    "ar:18635": {
+      "stars": 5,
+      "revealed": false
+    },
+    "ar:18636": {
+      "stars": 5,
+      "revealed": false
+    },
+    "ar:18637": {
+      "stars": 5,
+      "revealed": false
+    },
+    "ar:18638": {
+      "stars": 5,
+      "revealed": false
+    },
+    "ar:18639": {
+      "stars": 5,
+      "revealed": false
+    },
+    "ar:18640": {
+      "stars": 5,
+      "revealed": false
+    }
+  },
+  "collections": [
+    "fr:18648",
+    "fr:18649",
+    "fr:18656",
+    "fr:18674"
+  ],
+  "recentLessons": [
+    {
+      "id": "vocab:vocab-400",
+      "kind": "vocab",
+      "language": "ar",
+      "title": "A1 Level - Part 1",
+      "href": "/vocabulary/vocab-400",
+      "visitedAt": 1787099289905
+    },
+    {
+      "id": "island:hl-356:sentences",
+      "kind": "island",
+      "language": "ar",
+      "title": "300 Spartan: The Language Survival Kit",
+      "href": "/practice/hl-356/sentences",
+      "visitedAt": 1787061999025
+    },
+    {
+      "id": "island:tp-island-qualities:sentences",
+      "kind": "island",
+      "language": "tp",
+      "title": "Qualities & States",
+      "href": "/practice/tp-island-qualities/sentences",
+      "visitedAt": 1784757186962
+    },
+    {
+      "id": "island:tp-island-people:sentences",
+      "kind": "island",
+      "language": "tp",
+      "title": "People & Pronouns",
+      "href": "/practice/tp-island-people/sentences",
+      "visitedAt": 1784753550711
+    },
+    {
+      "id": "island:tp-island-particles:sentences",
+      "kind": "island",
+      "language": "tp",
+      "title": "Particles & Structure",
+      "href": "/practice/tp-island-particles/sentences",
+      "visitedAt": 1784753307861
+    },
+    {
+      "id": "island:tp-island-ku-suli:sentences",
+      "kind": "island",
+      "language": "tp",
+      "title": "Extended Words",
+      "href": "/practice/tp-island-ku-suli/sentences",
+      "visitedAt": 1784749394967
+    },
+    {
+      "id": "island:tp-island-colors:sentences",
+      "kind": "island",
+      "language": "tp",
+      "title": "Colors",
+      "href": "/practice/tp-island-colors/sentences",
+      "visitedAt": 1784749127116
+    },
+    {
+      "id": "island:hl-302:sentences",
+      "kind": "island",
+      "language": "it",
+      "title": "300 Questions & Answers - Part 3",
+      "href": "/practice/hl-302/sentences",
+      "visitedAt": 1784747873436
+    },
+    {
+      "id": "vocab:es-v-verbs",
+      "kind": "vocab",
+      "language": "es",
+      "title": "Essential Verbs",
+      "href": "/vocabulary/es-v-verbs",
+      "visitedAt": 1784744328781
+    },
+    {
+      "id": "vocab:fr-v-verbs",
+      "kind": "vocab",
+      "language": "fr",
+      "title": "Essential Verbs",
+      "href": "/vocabulary/fr-v-verbs",
+      "visitedAt": 1784744166074
+    },
+    {
+      "id": "island:hl-300:sentences",
+      "kind": "island",
+      "language": "fr",
+      "title": "300 Questions & Answers - Part 1",
+      "href": "/practice/hl-300/sentences",
+      "visitedAt": 1784743181311
+    },
+    {
+      "id": "island:hl-300:narrations",
+      "kind": "island",
+      "language": "fr",
+      "title": "300 Questions & Answers - Part 1",
+      "href": "/practice/hl-300/narrations",
+      "visitedAt": 1784743174404
+    },
+    {
+      "id": "island:hl-300:dialogues",
+      "kind": "island",
+      "language": "fr",
+      "title": "300 Questions & Answers - Part 1",
+      "href": "/practice/hl-300/dialogues",
+      "visitedAt": 1784743171247
+    },
+    {
+      "id": "island:hl-301:narrations",
+      "kind": "island",
+      "language": "fr",
+      "title": "300 Questions & Answers - Part 2",
+      "href": "/practice/hl-301/narrations",
+      "visitedAt": 1784742936957
+    }
+  ],
+  "practiceMinutes": 938.4116333333333,
+  "sessionsToday": 1,
+  "lastPracticeDate": "2026-08-19",
+  "settings": {
+    "repetitions": 1,
+    "pauseSeconds": 0.5,
+    "mode": "listen-repeat",
+    "showTargetFirst": true,
+    "autoPlay": true
+  }
+}

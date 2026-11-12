@@ -1,16 +1,43 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { getPack } from '../data'
+import { useRef, useState } from 'react'
+import { ALL_LANGUAGE_CODES, getPack } from '../data'
 import { useApp } from '../context/AppContext'
-import { useAuth } from '../context/AuthContext'
 import type { LanguageCode } from '../types'
 
-const CODES: LanguageCode[] = ['es', 'fr']
+const CODES: LanguageCode[] = ALL_LANGUAGE_CODES
 
 export function Profile() {
-  const { state, pack, setTargetLanguage, resetOnboarding, syncing } = useApp()
-  const { user, configured, signOut } = useAuth()
-  const [signingOut, setSigningOut] = useState(false)
+  const {
+    state,
+    pack,
+    setTargetLanguage,
+    resetOnboarding,
+    folderSyncSupported,
+    dataFolderName,
+    dataFolderReady,
+    savingToFolder,
+    connectFolder,
+    disconnectFolder,
+    exportBackup,
+    importBackup,
+  } = useApp()
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const run = async (action: () => Promise<void>, success: string) => {
+    setBusy(true)
+    setError(null)
+    setMessage(null)
+    try {
+      await action()
+      setMessage(success)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong')
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
     <div>
@@ -21,62 +48,96 @@ export function Profile() {
         </div>
       </div>
 
-      {configured ? (
-        <div className="panel">
-          <h2>Account</h2>
-          {user ? (
-            <>
-              <div className="account-row">
-                {user.user_metadata?.avatar_url ? (
-                  <img
-                    className="account-avatar"
-                    src={user.user_metadata.avatar_url as string}
-                    alt=""
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <div className="account-avatar account-avatar-fallback">
-                    {(user.email ?? '?').slice(0, 1).toUpperCase()}
-                  </div>
-                )}
-                <div>
-                  <strong>
-                    {(user.user_metadata?.full_name as string | undefined) ??
-                      (user.user_metadata?.name as string | undefined) ??
-                      'Signed in'}
-                  </strong>
-                  <p>{user.email}</p>
-                  <p style={{ marginTop: '0.25rem' }}>
-                    {syncing ? 'Syncing progress…' : 'Progress saved to your account'}
-                  </p>
-                </div>
-              </div>
+      <div className="panel">
+        <h2>Local data</h2>
+        <p style={{ marginBottom: '0.85rem' }}>
+          Progress is always saved in this browser. Optionally connect a folder on your computer
+          (Chrome/Edge) so stars, collections, and stats are written into files as you practice.
+        </p>
+
+        {folderSyncSupported ? (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '0.85rem' }}>
+            {dataFolderReady && dataFolderName ? (
+              <>
+                <p style={{ margin: 0, flex: '1 1 100%' }}>
+                  Connected to <strong>{dataFolderName}</strong>
+                  {savingToFolder ? ' · Saving…' : ' · Up to date'}
+                </p>
+                <button
+                  className="btn btn-secondary"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void run(disconnectFolder, 'Data folder disconnected')}
+                >
+                  Disconnect folder
+                </button>
+              </>
+            ) : (
               <button
-                className="btn btn-secondary"
+                className="btn btn-primary"
                 type="button"
-                disabled={signingOut}
-                style={{ marginTop: '1rem' }}
-                onClick={() => {
-                  setSigningOut(true)
-                  void signOut().finally(() => setSigningOut(false))
-                }}
+                disabled={busy}
+                onClick={() =>
+                  void run(async () => {
+                    await connectFolder()
+                  }, 'Data folder connected — files will update as you practice')
+                }
               >
-                {signingOut ? 'Signing out…' : 'Sign out'}
+                Connect data folder
               </button>
-            </>
-          ) : (
-            <>
-              <p style={{ marginBottom: '0.85rem' }}>
-                Sign in with email or Google to keep stars, collections, and practice stats across
-                devices.
-              </p>
-              <Link className="btn btn-primary" to="/sign-in">
-                Sign in
-              </Link>
-            </>
-          )}
+            )}
+          </div>
+        ) : (
+          <p style={{ marginBottom: '0.85rem', color: 'var(--text-muted)' }}>
+            Folder sync needs Chrome or Edge. You can still export/import a backup JSON file below.
+          </p>
+        )}
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+          <button className="btn btn-secondary" type="button" disabled={busy} onClick={exportBackup}>
+            Download backup
+          </button>
+          <button
+            className="btn btn-secondary"
+            type="button"
+            disabled={busy}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            Import backup
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={(event) => {
+              const file = event.target.files?.[0]
+              event.target.value = ''
+              if (!file) return
+              void run(async () => {
+                await importBackup(file)
+              }, 'Backup imported')
+            }}
+          />
         </div>
-      ) : null}
+
+        {message ? (
+          <p className="auth-info" style={{ marginTop: '0.85rem' }}>
+            {message}
+          </p>
+        ) : null}
+        {error ? (
+          <p className="auth-error" style={{ marginTop: '0.85rem' }}>
+            {error}
+          </p>
+        ) : null}
+
+        <p style={{ marginTop: '1rem', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+          Connected folder layout: <code>state.json</code>, <code>settings.json</code>,{' '}
+          <code>stats.json</code>, <code>collections.json</code>, <code>recent-lessons.json</code>,{' '}
+          <code>progress/es.json</code> … <code>progress/zh.json</code> (one file per language)
+        </p>
+      </div>
 
       <div className="panel">
         <h2>Learning language</h2>

@@ -27,3 +27,13 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Personal practice progress (keep folder + README in git)
+user-data/**/*.json
+
+# Rendered YouTube videos and their intermediate frames/audio
+video-out
+
+# Python bytecode
+__pycache__/
+*.pyc

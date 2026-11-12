@@ -1,4 +1,4 @@
-export type LanguageCode = 'es' | 'fr'
+export type LanguageCode = 'es' | 'fr' | 'de' | 'it' | 'ar' | 'ru' | 'pt' | 'zh' | 'tp'
 export type NativeCode = 'en'
 
 export type PracticeMode = 'listen-repeat' | 'active-recall'

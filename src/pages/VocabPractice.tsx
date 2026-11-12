@@ -264,7 +264,9 @@ export function VocabPractice() {
                 </button>
                 <div className="sentence-body">
                   {showTarget ? (
-                    <div className="sentence-target">{w.target}</div>
+                    <div className="sentence-target" dir={state.targetLanguage === 'ar' ? 'rtl' : undefined}>
+                      {w.target}
+                    </div>
                   ) : (
                     <div className="sentence-target" style={{ color: 'var(--text-muted)' }}>
                       Say it in {pack.name}…

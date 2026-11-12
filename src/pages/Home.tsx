@@ -23,14 +23,13 @@ export function Home() {
     <div>
       <div className="home-top">
         <div>
-          <h1 className="welcome-title">Welcome back 👋</h1>
+          <h1 className="welcome-title">Welcome back</h1>
           <p className="welcome-sub">Ready to continue</p>
         </div>
       </div>
 
       <div className="stats-strip">
         <div className="stats-strip-item">
-          <span className="stats-strip-icon">⏱</span>
           <div>
             <strong>{todayMins}m</strong>
             <span>Today</span>
@@ -38,7 +37,6 @@ export function Home() {
         </div>
         <div className="stats-strip-divider" />
         <div className="stats-strip-item">
-          <span className="stats-strip-icon">🎧</span>
           <div>
             <strong>A{comprehension}</strong>
             <span>Comprehension</span>
@@ -46,7 +44,6 @@ export function Home() {
         </div>
         <div className="stats-strip-divider" />
         <div className="stats-strip-item">
-          <span className="stats-strip-icon">🎙</span>
           <div>
             <strong>A{speaking}</strong>
             <span>Speaking</span>
@@ -65,19 +62,19 @@ export function Home() {
       <div className="path-grid">
         <Link to="/islands" className="path-card islands">
           <span className="path-arrow">›</span>
-          <span className="path-icon-badge">🗺</span>
+          <span className="path-icon-badge">Topics</span>
           <h3>Language Islands</h3>
           <p>Learn through real-life topics with dialogues, stories, and sentences</p>
           <div className="path-pills">
-            <span>📝 Topics</span>
-            <span>💬 Dialogues</span>
-            <span>📖 Stories</span>
+            <span>Topics</span>
+            <span>Dialogues</span>
+            <span>Stories</span>
           </div>
         </Link>
 
         <Link to="/vocabulary" className="path-card vocab">
           <span className="path-arrow">›</span>
-          <span className="path-icon-badge">📚</span>
+          <span className="path-icon-badge">Words</span>
           <h3>Vocabulary Builder</h3>
           <p>Master essential words organized by category and frequency</p>
           <div className="path-pills">
@@ -89,7 +86,7 @@ export function Home() {
 
         <Link to="/collections" className="path-card collections">
           <span className="path-arrow">›</span>
-          <span className="path-icon-badge">⭐</span>
+          <span className="path-icon-badge">Review</span>
           <h3>My Collections</h3>
           <p>Practice your saved vocab</p>
         </Link>
@@ -108,7 +105,7 @@ export function Home() {
               <li key={lesson.id}>
                 <Link to={lesson.href} className="recent-card">
                   <span className={`recent-thumb ${lesson.kind}`} aria-hidden="true">
-                    {lesson.kind === 'vocab' ? 'Aa' : '🏝️'}
+                    {lesson.kind === 'vocab' ? 'Aa' : 'Is'}
                   </span>
                   <span className="recent-meta">
                     <strong>{lesson.title}</strong>
@@ -125,7 +122,7 @@ export function Home() {
       ) : null}
 
       <div className="tip-banner bottom-tip">
-        <span className="tip-bulb">💡</span>
+        <span className="tip-bulb">Tip</span>
         <p>Practice both Listen & Repeat and Active Recall modes for best results!</p>
       </div>
     </div>

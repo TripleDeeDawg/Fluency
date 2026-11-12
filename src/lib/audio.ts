@@ -1,17 +1,15 @@
-/** Prefer local/CDN MP3 audio; fall back to Web Speech API TTS. */
+/** Prefer local MP3 audio under /audio/; fall back to Web Speech API TTS.
+ * Never plays remote HyperLingua (or other http) URLs.
+ */
 
 let voicesReady: Promise<SpeechSynthesisVoice[]> | null = null
 let currentAudio: HTMLAudioElement | null = null
 
-/** Map /audio/... paths to an external origin when VITE_AUDIO_BASE_URL is set (Vercel). */
+/** Only allow same-origin local mirrored clips (/audio/...). */
 export function resolveAudioUrl(url?: string | null): string | null {
   if (!url) return null
-  if (/^https?:\/\//i.test(url)) return url
-  const base = import.meta.env.VITE_AUDIO_BASE_URL?.replace(/\/$/, '')
-  if (base && url.startsWith('/audio/')) {
-    return `${base}${url.slice('/audio'.length)}`
-  }
-  return url
+  if (url.startsWith('/audio/') && url.endsWith('.mp3')) return url
+  return null
 }
 
 function loadVoices(): Promise<SpeechSynthesisVoice[]> {
@@ -51,11 +49,17 @@ function pickVoice(voices: SpeechSynthesisVoice[], lang: string): SpeechSynthesi
       if (vl === wanted) score += 100
       if (vl.startsWith(prefix)) score += 50
       if (v.localService) score += 10
-      // Prefer named French/Spanish voices over generic
       const name = v.name.toLowerCase()
       if (prefix === 'fr' && /(french|français|thomas|amelie|aurelie|marie|google français)/i.test(name))
         score += 20
       if (prefix === 'es' && /(spanish|español|jorge|monica|paulina|google español)/i.test(name))
+        score += 20
+      if (prefix === 'de' && /(german|deutsch|anna|helena|google deutsch)/i.test(name)) score += 20
+      if (prefix === 'it' && /(italian|italiano|alice|luca|google italiano)/i.test(name)) score += 20
+      if (prefix === 'ar' && /(arabic|عربي|maged|naayf|google العربية)/i.test(name)) score += 20
+      if (prefix === 'ru' && /(russian|русский|milena|yuri|google русский)/i.test(name)) score += 20
+      if (prefix === 'pt' && /(portuguese|português|luciana|google português)/i.test(name)) score += 20
+      if (prefix === 'zh' && /(chinese|mandarin|中文|普通话|tingting|meijia|google 中文)/i.test(name))
         score += 20
       return { v, score }
     })
@@ -104,12 +108,10 @@ async function speakTts(
   }
 
   stopSpeaking()
-  // Chrome bug workaround: resume + small delay
   window.speechSynthesis.resume()
   const voices = await loadVoices()
   const voice = pickVoice(voices, lang)
 
-  // If no French/Spanish voice, still set lang — OS may route correctly
   return new Promise((resolve, reject) => {
     const utter = new SpeechSynthesisUtterance(text)
     utter.lang = normalizeLang(lang)
@@ -136,12 +138,10 @@ async function speakTts(
     utter.onend = done
     utter.onerror = fail
 
-    // Safari sometimes needs a tick after cancel
     setTimeout(() => {
       window.speechSynthesis.speak(utter)
     }, 20)
 
-    // Safety timeout in case onend never fires
     setTimeout(done, Math.max(4000, text.length * 120))
   })
 }

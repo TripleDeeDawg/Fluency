@@ -4,6 +4,9 @@ A HyperLingua-inspired language practice app for English speakers learning **Spa
 
 Personal / local-first: no accounts. Progress is saved in the browser, and you can optionally connect a folder so files update as you practice.
 
+Single-user by design: there is no sign-in. Progress lives in your browser's `localStorage` and
+reloads automatically every time you open the app.
+
 ## Run locally
 
 ```bash
@@ -47,7 +50,7 @@ npm run scrape:vocab
 
 ## Method
 
-- Vocabulary first  
-- Listen & Repeat (reps + pause for shadowing)  
-- Active Recall (English → produce → reveal)  
-- Stars, collections, stats, recent lessons  
+- Vocabulary first
+- Listen & Repeat (reps + pause for shadowing)
+- Active Recall (English → produce → reveal)
+- Stars, collections, stats, recent lessons

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { findIsland } from '../data'
+import { Flashcards } from '../components/Flashcards'
+import { PinyinText } from '../components/PinyinText'
 import { useApp } from '../context/AppContext'
 import { speak, speakWithRepetitions, stopSpeaking } from '../lib/audio'
 import type { PracticeType, Sentence } from '../types'
@@ -81,6 +83,8 @@ export function Practice() {
           id: `${d.id}-${idx}`,
           en: `${line.speaker}: ${line.en}`,
           target: `${line.speaker}: ${line.target}`,
+          pinyin: line.pinyin,
+          segments: line.segments,
           audioUrl: line.audioUrl,
         })),
       )
@@ -92,6 +96,8 @@ export function Practice() {
           id: `${n.id}-${idx}`,
           en: p.en,
           target: p.target,
+          pinyin: p.pinyin,
+          segments: p.segments,
           audioUrl: p.audioUrl,
         })),
     )
@@ -112,6 +118,7 @@ export function Practice() {
   const { island } = found
   const mode = state.settings.mode
   const isActiveRecall = mode === 'active-recall'
+  const isFlashcards = mode === 'flashcards'
 
   const playOne = async (s: Sentence) => {
     cancelRef.current.cancelled = true
@@ -197,26 +204,30 @@ export function Practice() {
       </div>
 
       <div className="practice-toolbar">
-        <button className="btn btn-primary" type="button" onClick={playSelection}>
-          ▶ Play {selected.size ? `(${selected.size})` : 'all'}
-        </button>
-        <button
-          className="btn btn-secondary"
-          type="button"
-          onClick={() => {
-            cancelRef.current.cancelled = true
-            stopSpeaking()
-            setPlayingId(null)
-          }}
-        >
-          Stop
-        </button>
-        <span className="rep-label">Rep {state.settings.repetitions}×</span>
-        <div style={{ flex: 1 }} />
+        {!isFlashcards && (
+          <>
+            <button className="btn btn-primary" type="button" onClick={playSelection}>
+              ▶ Play {selected.size ? `(${selected.size})` : 'all'}
+            </button>
+            <button
+              className="btn btn-secondary"
+              type="button"
+              onClick={() => {
+                cancelRef.current.cancelled = true
+                stopSpeaking()
+                setPlayingId(null)
+              }}
+            >
+              Stop
+            </button>
+            <span className="rep-label">Rep {state.settings.repetitions}×</span>
+          </>
+        )}
+        <div className="toolbar-spacer" />
         <div className="mode-toggle">
           <button
             type="button"
-            className={!isActiveRecall ? 'active' : ''}
+            className={mode === 'listen-repeat' ? 'active' : ''}
             onClick={() => updateSettings({ mode: 'listen-repeat' })}
           >
             Listen & Repeat
@@ -227,6 +238,13 @@ export function Practice() {
             onClick={() => updateSettings({ mode: 'active-recall' })}
           >
             Active Recall
+          </button>
+          <button
+            type="button"
+            className={isFlashcards ? 'active' : ''}
+            onClick={() => updateSettings({ mode: 'flashcards' })}
+          >
+            Flashcards
           </button>
         </div>
         <button
@@ -288,7 +306,9 @@ export function Practice() {
           <div>
             <span className="tip-label">Tip</span>
             <p>
-              {isActiveRecall
+              {isFlashcards
+                ? 'Flashcards: read the card, say it aloud, then reveal the English. Space flips, ← → move, 1 / 2 grade.'
+                : isActiveRecall
                 ? 'Active Recall: read the English, say the translation aloud, then reveal and check.'
                 : 'Listen & Repeat: play audio and shadow the native cadence. Double-click a sentence to start a range, click another to extend it.'}
             </p>
@@ -299,89 +319,107 @@ export function Practice() {
         </div>
       )}
 
-      <div className="sentence-list">
-        {sentences.map((s, idx) => {
-          const progress = getProgress(s.id)
-          const isRevealed = revealed[s.id]
-          const showTarget = isActiveRecall ? isRevealed : true
-          const showEnglish = isActiveRecall ? true : isRevealed
+      {isFlashcards ? (
+        <Flashcards
+          items={sentences}
+          speechLang={pack.speechLang}
+          hasPinyin={state.targetLanguage === 'zh'}
+          glossary={pack.glossary}
+          rtl={state.targetLanguage === 'ar'}
+          autoPlay={state.settings.flashcardAudio}
+          showPinyin={state.settings.flashcardPinyin}
+          onChangeOptions={updateSettings}
+          getStars={(id) => getProgress(id).stars}
+          setStars={setStars}
+        />
+      ) : (
+        <div className="sentence-list">
+          {sentences.map((s, idx) => {
+            const progress = getProgress(s.id)
+            const isRevealed = revealed[s.id]
+            const showTarget = isActiveRecall ? isRevealed : true
+            const showEnglish = isActiveRecall ? true : isRevealed
 
-          return (
-            <div
-              key={s.id}
-              className={`sentence-card${selected.has(s.id) ? ' selected' : ''}${playingId === s.id ? ' playing' : ''}`}
-              onClick={(e) => onCardClick(s.id, e)}
-            >
-              <div className="sentence-index">#{idx + 1}</div>
-              <button
-                className="btn-play"
-                type="button"
-                title="Play audio"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  void playOne(s)
-                }}
+            return (
+              <div
+                key={s.id}
+                className={`sentence-card${selected.has(s.id) ? ' selected' : ''}${playingId === s.id ? ' playing' : ''}`}
+                onClick={(e) => onCardClick(s.id, e)}
               >
-                ▶
-              </button>
-              <div className="sentence-body">
-                {showTarget ? (
-                  <div className="sentence-target" dir={state.targetLanguage === 'ar' ? 'rtl' : undefined}>
-                    {s.target}
-                  </div>
-                ) : (
-                  <div className="sentence-target" style={{ color: 'var(--text-muted)' }}>
-                    Say it in {pack.name}…
-                  </div>
-                )}
-                {showEnglish ? (
-                  <div className="sentence-en">{s.en}</div>
-                ) : (
-                  <button
-                    className="reveal-btn"
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setRevealed((r) => ({ ...r, [s.id]: true }))
-                      if (state.settings.autoPlay) void playOne(s)
-                    }}
-                  >
-                    Tap to reveal
-                  </button>
-                )}
-                {isActiveRecall && !isRevealed && (
-                  <button
-                    className="reveal-btn"
-                    type="button"
-                    style={{ display: 'block', marginTop: '0.5rem' }}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setRevealed((r) => ({ ...r, [s.id]: true }))
-                      void playOne(s)
-                    }}
-                  >
-                    Reveal answer + play audio
-                  </button>
-                )}
-              </div>
-              <div className="sentence-actions">
+                <div className="sentence-index">#{idx + 1}</div>
                 <button
-                  className={`btn-icon${isInCollection(s.id) ? ' active' : ''}`}
+                  className="btn-play"
                   type="button"
-                  title="Save to collection"
+                  title="Play audio"
                   onClick={(e) => {
                     e.stopPropagation()
-                    toggleCollection(s.id)
+                    void playOne(s)
                   }}
                 >
-                  ★
+                  ▶
                 </button>
-                <Stars value={progress.stars} onChange={(n) => setStars(s.id, n)} />
+                <div className="sentence-body">
+                  {showTarget ? (
+                    <>
+                      <div className="sentence-target" dir={state.targetLanguage === 'ar' ? 'rtl' : undefined}>
+                        {s.target}
+                      </div>
+                      <PinyinText pinyin={s.pinyin} segments={s.segments} glossary={pack.glossary} />
+                    </>
+                  ) : (
+                    <div className="sentence-target" style={{ color: 'var(--text-muted)' }}>
+                      Say it in {pack.name}…
+                    </div>
+                  )}
+                  {showEnglish ? (
+                    <div className="sentence-en">{s.en}</div>
+                  ) : (
+                    <button
+                      className="reveal-btn"
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setRevealed((r) => ({ ...r, [s.id]: true }))
+                        if (state.settings.autoPlay) void playOne(s)
+                      }}
+                    >
+                      Tap to reveal
+                    </button>
+                  )}
+                  {isActiveRecall && !isRevealed && (
+                    <button
+                      className="reveal-btn"
+                      type="button"
+                      style={{ display: 'block', marginTop: '0.5rem' }}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setRevealed((r) => ({ ...r, [s.id]: true }))
+                        void playOne(s)
+                      }}
+                    >
+                      Reveal answer + play audio
+                    </button>
+                  )}
+                </div>
+                <div className="sentence-actions">
+                  <button
+                    className={`btn-icon${isInCollection(s.id) ? ' active' : ''}`}
+                    type="button"
+                    title="Save to collection"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      toggleCollection(s.id)
+                    }}
+                  >
+                    ★
+                  </button>
+                  <Stars value={progress.stars} onChange={(n) => setStars(s.id, n)} />
+                </div>
               </div>
-            </div>
-          )
-        })}
-      </div>
+            )
+          })}
+        </div>
+      )}
 
       <button
         type="button"

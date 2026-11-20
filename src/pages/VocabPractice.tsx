@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { speakWithRepetitions, stopSpeaking } from '../lib/audio'
 import type { VocabWord } from '../types'
+import { Flashcards } from '../components/Flashcards'
+import { PinyinText } from '../components/PinyinText'
 
 function Stars({
   value,
@@ -79,6 +81,7 @@ export function VocabPractice() {
   const words: VocabWord[] = category?.words ?? []
   const mode = state.settings.mode
   const isActiveRecall = mode === 'active-recall'
+  const isFlashcards = mode === 'flashcards'
 
   if (!contentReady) return <div className="empty">Loading vocabulary…</div>
   if (!pack || !category) {
@@ -148,26 +151,30 @@ export function VocabPractice() {
       </div>
 
       <div className="practice-toolbar">
-        <button className="btn btn-primary" type="button" onClick={playAll}>
-          ▶ Play all
-        </button>
-        <button
-          className="btn btn-secondary"
-          type="button"
-          onClick={() => {
-            cancelRef.current.cancelled = true
-            stopSpeaking()
-            setPlayingId(null)
-          }}
-        >
-          Stop
-        </button>
-        <span className="rep-label">Rep {state.settings.repetitions}×</span>
-        <div style={{ flex: 1 }} />
+        {!isFlashcards && (
+          <>
+            <button className="btn btn-primary" type="button" onClick={playAll}>
+              ▶ Play all
+            </button>
+            <button
+              className="btn btn-secondary"
+              type="button"
+              onClick={() => {
+                cancelRef.current.cancelled = true
+                stopSpeaking()
+                setPlayingId(null)
+              }}
+            >
+              Stop
+            </button>
+            <span className="rep-label">Rep {state.settings.repetitions}×</span>
+          </>
+        )}
+        <div className="toolbar-spacer" />
         <div className="mode-toggle">
           <button
             type="button"
-            className={!isActiveRecall ? 'active' : ''}
+            className={mode === 'listen-repeat' ? 'active' : ''}
             onClick={() => updateSettings({ mode: 'listen-repeat' })}
           >
             Listen & Repeat
@@ -178,6 +185,13 @@ export function VocabPractice() {
             onClick={() => updateSettings({ mode: 'active-recall' })}
           >
             Active Recall
+          </button>
+          <button
+            type="button"
+            className={isFlashcards ? 'active' : ''}
+            onClick={() => updateSettings({ mode: 'flashcards' })}
+          >
+            Flashcards
           </button>
         </div>
         <button className="btn-icon" type="button" title="Settings" onClick={() => setShowSettings((v) => !v)}>
@@ -221,7 +235,9 @@ export function VocabPractice() {
           <div>
             <span className="tip-label">Tip</span>
             <p>
-              {isActiveRecall
+              {isFlashcards
+                ? 'Flashcards: read the card, say it aloud, then reveal the English. Space flips, ← → move, 1 / 2 grade.'
+                : isActiveRecall
                 ? 'Active Recall: read English, say it in the target language, then reveal and check.'
                 : 'Shadow: listen, pause, and repeat until fluent. Rate each item with stars.'}
             </p>
@@ -241,81 +257,98 @@ export function VocabPractice() {
         }}
         className="vocab-practice-layout"
       >
-        <div className="sentence-list">
-          {words.map((w, idx) => {
-            const progress = getProgress(w.id)
-            const isRevealed = revealed[w.id]
-            const showTarget = isActiveRecall ? isRevealed : true
-            const showEnglish = isActiveRecall ? true : isRevealed
+        {isFlashcards ? (
+          <Flashcards
+            items={words}
+            speechLang={pack.speechLang}
+            hasPinyin={state.targetLanguage === 'zh'}
+            glossary={pack.glossary}
+            rtl={state.targetLanguage === 'ar'}
+            autoPlay={state.settings.flashcardAudio}
+            showPinyin={state.settings.flashcardPinyin}
+            onChangeOptions={updateSettings}
+            getStars={(id) => getProgress(id).stars}
+            setStars={setStars}
+          />
+        ) : (
+          <div className="sentence-list">
+            {words.map((w, idx) => {
+              const progress = getProgress(w.id)
+              const isRevealed = revealed[w.id]
+              const showTarget = isActiveRecall ? isRevealed : true
+              const showEnglish = isActiveRecall ? true : isRevealed
 
-            return (
-              <div
-                key={w.id}
-                className={`sentence-card${playingId === w.id ? ' playing' : ''}`}
-              >
-                <div className="sentence-index">#{idx + 1}</div>
-                <button
-                  className="btn-play"
-                  type="button"
-                  title="Play audio"
-                  onClick={() => void playOne(w)}
+              return (
+                <div
+                  key={w.id}
+                  className={`sentence-card${playingId === w.id ? ' playing' : ''}`}
                 >
-                  ▶
-                </button>
-                <div className="sentence-body">
-                  {showTarget ? (
-                    <div className="sentence-target" dir={state.targetLanguage === 'ar' ? 'rtl' : undefined}>
-                      {w.target}
-                    </div>
-                  ) : (
-                    <div className="sentence-target" style={{ color: 'var(--text-muted)' }}>
-                      Say it in {pack.name}…
-                    </div>
-                  )}
-                  {showEnglish ? (
-                    <div className="sentence-en">{w.en}</div>
-                  ) : (
-                    <button
-                      className="reveal-btn"
-                      type="button"
-                      onClick={() => {
-                        setRevealed((r) => ({ ...r, [w.id]: true }))
-                        if (state.settings.autoPlay) void playOne(w)
-                      }}
-                    >
-                      Tap to reveal
-                    </button>
-                  )}
-                  {isActiveRecall && !isRevealed && (
-                    <button
-                      className="reveal-btn"
-                      type="button"
-                      style={{ display: 'block', marginTop: '0.5rem' }}
-                      onClick={() => {
-                        setRevealed((r) => ({ ...r, [w.id]: true }))
-                        void playOne(w)
-                      }}
-                    >
-                      Reveal answer + play audio
-                    </button>
-                  )}
-                </div>
-                <div className="sentence-actions">
+                  <div className="sentence-index">#{idx + 1}</div>
                   <button
-                    className={`btn-icon${isInCollection(w.id) ? ' active' : ''}`}
+                    className="btn-play"
                     type="button"
-                    title="Save"
-                    onClick={() => toggleCollection(w.id)}
+                    title="Play audio"
+                    onClick={() => void playOne(w)}
                   >
-                    ★
+                    ▶
                   </button>
-                  <Stars value={progress.stars} onChange={(n) => setStars(w.id, n)} />
+                  <div className="sentence-body">
+                    {showTarget ? (
+                      <>
+                        <div className="sentence-target" dir={state.targetLanguage === 'ar' ? 'rtl' : undefined}>
+                          {w.target}
+                        </div>
+                        <PinyinText pinyin={w.pinyin} segments={w.segments} glossary={pack.glossary} />
+                      </>
+                    ) : (
+                      <div className="sentence-target" style={{ color: 'var(--text-muted)' }}>
+                        Say it in {pack.name}…
+                      </div>
+                    )}
+                    {showEnglish ? (
+                      <div className="sentence-en">{w.en}</div>
+                    ) : (
+                      <button
+                        className="reveal-btn"
+                        type="button"
+                        onClick={() => {
+                          setRevealed((r) => ({ ...r, [w.id]: true }))
+                          if (state.settings.autoPlay) void playOne(w)
+                        }}
+                      >
+                        Tap to reveal
+                      </button>
+                    )}
+                    {isActiveRecall && !isRevealed && (
+                      <button
+                        className="reveal-btn"
+                        type="button"
+                        style={{ display: 'block', marginTop: '0.5rem' }}
+                        onClick={() => {
+                          setRevealed((r) => ({ ...r, [w.id]: true }))
+                          void playOne(w)
+                        }}
+                      >
+                        Reveal answer + play audio
+                      </button>
+                    )}
+                  </div>
+                  <div className="sentence-actions">
+                    <button
+                      className={`btn-icon${isInCollection(w.id) ? ' active' : ''}`}
+                      type="button"
+                      title="Save"
+                      onClick={() => toggleCollection(w.id)}
+                    >
+                      ★
+                    </button>
+                    <Stars value={progress.stars} onChange={(n) => setStars(w.id, n)} />
+                  </div>
                 </div>
-              </div>
-            )
-          })}
-        </div>
-
+              )
+            })}
+          </div>
+        )}
         <aside>
           <div className="panel">
             <h2>Session</h2>
@@ -343,6 +376,9 @@ export function VocabPractice() {
             </p>
             <p style={{ marginTop: '0.5rem' }}>
               <strong>Recall:</strong> Translate aloud from English, then check.
+            </p>
+            <p style={{ marginTop: '0.5rem' }}>
+              <strong>Flashcards:</strong> One card at a time. Flip for the English, then grade yourself.
             </p>
             <p style={{ marginTop: '0.5rem' }}>
               <strong>Customize:</strong> Adjust reps and pauses in Settings.

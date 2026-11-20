@@ -1,4 +1,5 @@
-import type { AppState, PracticeSettings, RecentLesson, SentenceProgress } from '../types'
+import type { AppState, LanguageCode, PracticeSettings, RecentLesson, SentenceProgress } from '../types'
+import { ALL_LANGUAGE_CODES } from '../languages'
 
 const STORAGE_KEY = 'lingoisle-state-v1'
 const SAVED_AT_KEY = 'lingoisle-saved-at'
@@ -10,6 +11,8 @@ export const defaultSettings: PracticeSettings = {
   mode: 'listen-repeat',
   showTargetFirst: true,
   autoPlay: true,
+  flashcardAudio: true,
+  flashcardPinyin: true,
 }
 
 export const defaultState: AppState = {
@@ -77,7 +80,7 @@ export function sanitizeState(input: unknown): AppState {
     ...defaultState,
     ...parsed,
     nativeLanguage: 'en',
-    targetLanguage: target === 'es' || target === 'fr' ? target : null,
+    targetLanguage: ALL_LANGUAGE_CODES.includes(target as LanguageCode) ? (target as LanguageCode) : null,
     onboarded: parsed.onboarded === true,
     settings: { ...defaultSettings, ...parsed.settings },
     sentenceProgress: asSentenceProgress(parsed.sentenceProgress),

@@ -85,6 +85,7 @@ export function TopicDetail() {
                 {island.tag && <span className={`tag ${island.tag}`}>{island.tag}</span>}
               </h3>
               <p className="target-name">{island.nameTarget}</p>
+              {island.namePinyin ? <p className="sentence-pinyin">{island.namePinyin}</p> : null}
               {island.description ? <p className="desc">{island.description}</p> : null}
               <div className="card-meta">
                 <span>{island.sentences.length} sentences</span>

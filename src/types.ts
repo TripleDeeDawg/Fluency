@@ -1,13 +1,18 @@
 export type LanguageCode = 'es' | 'fr' | 'de' | 'it' | 'ar' | 'ru' | 'pt' | 'zh' | 'tp'
 export type NativeCode = 'en'
 
-export type PracticeMode = 'listen-repeat' | 'active-recall'
+export type PracticeMode = 'listen-repeat' | 'active-recall' | 'flashcards'
 export type PracticeType = 'sentences' | 'dialogues' | 'narrations'
+
+/** Plain text (spaces, punctuation) or a [pinyin, hanzi] word; meanings live in LanguagePack.glossary. */
+export type PinyinSegment = string | [string, string] | [string, string, string]
 
 export interface Sentence {
   id: string
   en: string
   target: string
+  pinyin?: string
+  segments?: PinyinSegment[]
   audioUrl?: string | null
   audioDuration?: number | null
   speaker?: string | null
@@ -17,6 +22,8 @@ export interface DialogueLine {
   speaker: string
   en: string
   target: string
+  pinyin?: string
+  segments?: PinyinSegment[]
   audioUrl?: string | null
 }
 
@@ -31,13 +38,14 @@ export interface Narration {
   id: string
   title: string
   titleTarget: string
-  paragraphs: { en: string; target: string; audioUrl?: string | null }[]
+  paragraphs: { en: string; target: string; pinyin?: string; segments?: PinyinSegment[]; audioUrl?: string | null }[]
 }
 
 export interface Island {
   id: string
   name: string
   nameTarget: string
+  namePinyin?: string
   description: string
   sentences: Sentence[]
   dialogues?: Dialogue[]
@@ -59,6 +67,8 @@ export interface VocabWord {
   id: string
   en: string
   target: string
+  pinyin?: string
+  segments?: PinyinSegment[]
   mnemonic?: string
   audioUrl?: string | null
   audioDuration?: number | null
@@ -69,6 +79,7 @@ export interface VocabCategory {
   sourceId?: number
   name: string
   nameTarget?: string
+  namePinyin?: string
   description?: string
   descriptionTarget?: string
   level: 'beginner' | 'intermediate' | 'advanced'
@@ -84,6 +95,8 @@ export interface LanguagePack {
   speechLang: string
   topics: Topic[]
   vocabulary: VocabCategory[]
+  /** Chinese only: English meaning per word, keyed "hanzi|pinyin" (pinyin lower-cased). */
+  glossary?: Record<string, string>
 }
 
 export interface SentenceProgress {
@@ -121,4 +134,8 @@ export interface PracticeSettings {
   mode: PracticeMode
   showTargetFirst: boolean
   autoPlay: boolean
+  /** Flashcards: play each card's audio when it appears. */
+  flashcardAudio: boolean
+  /** Flashcards (Chinese): show pinyin under the characters. */
+  flashcardPinyin: boolean
 }

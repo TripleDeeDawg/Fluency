@@ -1107,6 +1107,10 @@ a {
   font-size: 0.8rem;
 }
 
+.toolbar-spacer {
+  flex: 1;
+}
+
 .practice-toolbar .mode-toggle {
   display: flex;
   border: 1px solid var(--border-strong);
@@ -1185,6 +1189,83 @@ a {
   font-size: 1.05rem;
   font-weight: 500;
   line-height: 1.45;
+}
+
+.sentence-pinyin {
+  margin-top: 0.15rem;
+  color: var(--accent);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.pinyin-interactive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  white-space: pre-wrap;
+}
+
+.pinyin-word-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.pinyin-word {
+  padding: 0 1px;
+  border: none;
+  border-bottom: 1px dashed var(--accent-line);
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: background var(--ease), color var(--ease);
+}
+
+.pinyin-word:hover,
+.pinyin-word.active {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.pinyin-word:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.pinyin-gloss {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 7rem;
+  max-width: 16rem;
+  width: max-content;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-3);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transform: translateX(calc(-50% + var(--gloss-shift, 0px)));
+  white-space: normal;
+  text-align: center;
+}
+
+.pinyin-gloss-zh {
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.pinyin-gloss-en {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.35;
 }
 
 .sentence-en {
@@ -1647,5 +1728,249 @@ a {
 
   .hero-flag {
     display: none;
+  }
+}
+
+/* Flashcards */
+
+.flashcards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.flashcard-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.flashcard-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.flashcard-switch input {
+  appearance: none;
+  position: relative;
+  width: 32px;
+  height: 18px;
+  margin: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: background var(--ease), border-color var(--ease);
+}
+
+.flashcard-switch input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: transform var(--ease), background var(--ease);
+}
+
+.flashcard-switch input:checked {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.flashcard-switch input:checked::after {
+  background: var(--accent);
+  transform: translateX(14px);
+}
+
+.flashcard-switch input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.flashcard-switch input:checked + span {
+  color: var(--text);
+}
+
+.flashcard-shuffle.active {
+  color: var(--accent);
+  border-color: var(--accent-line);
+}
+
+.flashcard-progress {
+  height: 3px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.flashcard-progress > div {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+
+.flashcard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  min-height: 320px;
+  padding: 1.25rem 1.5rem 1.75rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--ease);
+}
+
+.flashcard:hover {
+  border-color: var(--border-strong);
+}
+
+.flashcard.revealed {
+  cursor: default;
+  border-color: var(--accent-line);
+}
+
+.flashcard-top {
+  display: flex;
+  justify-content: space-between;
+  align-self: stretch;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+
+.flashcard-stars {
+  color: var(--star);
+  letter-spacing: 0.1em;
+}
+
+.flashcard-stars .dim {
+  color: var(--surface-3);
+}
+
+.flashcard-front {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.flashcard-target {
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.flashcard-pinyin {
+  cursor: default;
+}
+
+.flashcard-pinyin .sentence-pinyin {
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.flashcard-play {
+  margin-top: 0.4rem;
+  width: 44px;
+  height: 44px;
+  font-size: 0.85rem;
+}
+
+.flashcard-play.playing {
+  background: var(--accent);
+  color: #0a0a0b;
+}
+
+.flashcard-back {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.flashcard-en {
+  color: var(--text);
+  font-size: 1.15rem;
+  line-height: 1.45;
+}
+
+.flashcard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.flashcard kbd {
+  margin-left: 0.4rem;
+  padding: 0 0.3rem;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: 0.7rem;
+  opacity: 0.6;
+}
+
+.flashcard-done {
+  justify-content: center;
+  cursor: default;
+}
+
+.flashcard-done-title {
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.flashcard-done p {
+  color: var(--text-muted);
+}
+
+.flashcard-nav {
+  display: flex;
+  justify-content: space-between;
+}
+
+@media (max-width: 600px) {
+  .flashcard {
+    min-height: 280px;
+    padding: 1rem 1rem 1.25rem;
+  }
+
+  .flashcard kbd {
+    display: none;
+  }
+
+  .toolbar-spacer {
+    display: none;
+  }
+
+  .practice-toolbar .mode-toggle {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .practice-toolbar .mode-toggle button {
+    flex: 1;
+    padding: 0.45rem 0.4rem;
   }
 }

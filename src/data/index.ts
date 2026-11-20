@@ -57,7 +57,7 @@ export async function loadContentPacks(): Promise<void> {
     try {
       await Promise.all(
         ALL_LANGUAGE_CODES.map(async (code) => {
-          const res = await fetch(`/content/${code}.json?v=langs9`)
+          const res = await fetch(`/content/${code}.json?v=langs10`)
           if (!res.ok) throw new Error(`HTTP ${res.status} for ${code}.json`)
           const data = (await res.json()) as LanguagePack
           if (!data.topics?.length) throw new Error(`${code}.json has no topics`)

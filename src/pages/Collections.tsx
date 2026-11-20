@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { allSentences, allVocabWords } from '../data'
+import { PinyinText } from '../components/PinyinText'
 import { useApp } from '../context/AppContext'
 import { speak } from '../lib/audio'
 
@@ -58,6 +59,7 @@ export function Collections() {
                   >
                     {s.target}
                   </div>
+                  <PinyinText pinyin={s.pinyin} segments={s.segments} glossary={pack.glossary} />
                   <div className="sentence-en">{s.en}</div>
                   <div className="sentence-en">Stars: {getProgress(s.id).stars}/5</div>
                 </div>

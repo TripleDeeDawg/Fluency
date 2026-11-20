@@ -64,6 +64,7 @@ export function IslandDetail() {
         <div>
           <h1>🏝️ {island.name}</h1>
           <p>{island.nameTarget}</p>
+          {island.namePinyin ? <p className="sentence-pinyin">{island.namePinyin}</p> : null}
         </div>
       </div>
 
